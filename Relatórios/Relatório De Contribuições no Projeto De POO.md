@@ -18,7 +18,7 @@ Cargo: Líder de Equipe
 
  ## Aprendizados e Considerações Finais 
 
-    Ao longo do desenvolvimento do projeto, houve o contato real e a implementação prática da Programação Orientada a Objetos no dia a dia, fortalecendo a experiência com a linguagem Java. Além disso, o trabalho proporcionou o aprendizado na criação de mapas utilizando *tilesets* e ferramentas específicas, como o Tiled, bem como a compreensão de todo o funcionamento por trás da construção de um jogo completo em equipe, utilizando plataformas como o Discord para comunicação e o GitHub para o compartilhamento e versionamento do projeto em tempo real.
+  Ao longo do desenvolvimento do projeto, houve o contato real e a implementação prática da Programação Orientada a Objetos no dia a dia, fortalecendo a experiência com a linguagem Java. Além disso, o trabalho proporcionou o aprendizado na criação de mapas utilizando *tilesets* e ferramentas específicas, como o Tiled, bem como a compreensão de todo o funcionamento por trás da construção de um jogo completo em equipe, utilizando plataformas como o Discord para comunicação e o GitHub para o compartilhamento e versionamento do projeto em tempo real.
 
 ## Futuras Impementações
 
