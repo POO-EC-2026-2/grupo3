@@ -272,12 +272,12 @@
  <objectgroup id="6" name="Transições" visible="0" locked="1">
   <object id="10" x="-2" y="227" width="42" height="204">
    <properties>
-    <property name="transicao" value="theDepths3"/>
+    <property name="voltar" value="theDepths3"/>
    </properties>
   </object>
   <object id="11" x="512" y="92" width="78" height="36">
    <properties>
-    <property name="transicao" value="ThedragonsCave1"/>
+    <property name="avancar" value="ThedragonsCave1"/>
    </properties>
   </object>
  </objectgroup>

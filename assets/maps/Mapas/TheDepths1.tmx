@@ -192,7 +192,7 @@
     <property name="colisao" value="true"/>
    </properties>
   </object>
-  <object id="12" x="216" y="280" width="47" height="38">
+  <object id="12" x="216" y="232" width="47" height="86">
    <properties>
     <property name="colisao" value="true"/>
    </properties>
@@ -206,12 +206,12 @@
  <objectgroup id="5" name="Transições" visible="0" locked="1">
   <object id="14" x="155" y="92" width="74" height="30">
    <properties>
-    <property name="transicao" value="Undeadcrypt-room2"/>
+    <property name="voltar" value="Undeadcrypt-room2"/>
    </properties>
   </object>
   <object id="15" x="943" y="328" width="32" height="91">
    <properties>
-    <property name="transicao" value="tHEdEPTHS2"/>
+    <property name="avancar" value="tHEdEPTHS2"/>
    </properties>
   </object>
  </objectgroup>

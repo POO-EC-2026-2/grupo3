@@ -201,12 +201,12 @@
  <objectgroup id="5" name="Transições" visible="0" locked="1">
   <object id="14" x="116" y="97" width="73" height="37">
    <properties>
-    <property name="transicao" value="exterior2"/>
+    <property name="voltar" value="exterior2"/>
    </properties>
   </object>
   <object id="15" x="941" y="330" width="34" height="89">
    <properties>
-    <property name="transicao" value="undeadcripty-hall"/>
+    <property name="avancar" value="undeadcripty-hall"/>
    </properties>
   </object>
  </objectgroup>

@@ -6,6 +6,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
@@ -59,10 +60,11 @@ public class ExplorationScreen extends ScreenAdapter {
         monstroRenderer = new MonstroRenderer();
 
         player = new PlayerModel();
+        player.setPosition(mapRenderer.getEntradaX(), mapRenderer.getEntradaY());
 
         playerController = new PlayerController(
             player,
-            mapRenderer.getCamadaColisoes()
+            mapRenderer
         );
 
         playerRenderer = new PlayerRenderer();
@@ -146,6 +148,9 @@ public class ExplorationScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        larguraMapa = mapRenderer.getLarguraMapa();
+        alturaMapa = mapRenderer.getAlturaMapa();
+
         delta = Math.min(delta, 0.1f);
 
         Gdx.gl.glClearColor(0.12f, 0.12f, 0.15f, 1);
@@ -154,6 +159,14 @@ public class ExplorationScreen extends ScreenAdapter {
         boolean estaAndando = false;
 
         explorationController.update(delta, viewport);
+
+        float metadeLargura = viewport.getWorldWidth() / 2f;
+        float metadeAltura = viewport.getWorldHeight() / 2f;
+        float camX = MathUtils.clamp(player.getX(), metadeLargura, Math.max(metadeLargura, larguraMapa - metadeLargura));
+        float camY = MathUtils.clamp(player.getY(), metadeAltura, Math.max(metadeAltura, alturaMapa - metadeAltura));
+
+        camera.position.set(Math.round(camX), Math.round(camY), 0);
+        camera.update();
 
         playerRenderer.update(
             delta,
@@ -185,7 +198,7 @@ public class ExplorationScreen extends ScreenAdapter {
 
     @Override
     public void resize(int width, int height) {
-        viewport.update(width, height, true);
+        viewport.update(width, height, false);
 
         pauseMenu.resize(width, height);
     }
