@@ -1,4 +1,3 @@
-
 package com.dgcrawler.view.render;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -31,6 +30,7 @@ public class MapRenderer {
     private static final String NOME_CAMADA_COLISOES = "Colisões";
     private static final String NOME_CAMADA_TRANSIÇÕES = "Transições";
     private static final String NOME_CAMADA_SPAWN = "SpawnInimigos";
+    private static final String NOME_CAMADA_PATHING = "Pathing";
 
     private TiledMap mapa;
     private OrthogonalTiledMapRenderer renderizadorMapa;
@@ -38,6 +38,8 @@ public class MapRenderer {
     private MapLayer camadaSpawnInimigos;
     private Array<Rectangle> colisoes = new Array<>();
     private Array<RectangleMapObject> transicoes = new Array<>();
+    private MapLayer camadaPathing;
+
     private float larguraMapa;
     private float alturaMapa;
     private int mapaAtual = 0;
@@ -80,6 +82,17 @@ public class MapRenderer {
             Rectangle retangulo = ((RectangleMapObject) objeto).getRectangle();
             colisoes.add(retangulo);
         }
+
+        camadaPathing = mapa.getLayers().get(NOME_CAMADA_PATHING);
+
+        camadaPathing = mapa.getLayers().get(NOME_CAMADA_PATHING);
+        int larguraEmTiles = mapa.getProperties().get("width", Integer.class);
+        int alturaEmTiles = mapa.getProperties().get("height", Integer.class);
+        int larguraTile = mapa.getProperties().get("tilewidth", Integer.class);
+        int alturaTile = mapa.getProperties().get("tileheight", Integer.class);
+
+        larguraMapa = larguraEmTiles * larguraTile;
+        alturaMapa = alturaEmTiles * alturaTile;
     }
         transicoes.clear();
         MapLayer camadaTransicoes = mapa.getLayers().get(NOME_CAMADA_TRANSIÇÕES);
@@ -169,6 +182,13 @@ public class MapRenderer {
     return camadaSpawnInimigos.getObjects();
 }
 
+    public MapObjects getObjetosPathing() {
+         if (camadaPathing == null) {
+        return new MapObjects();
+    }
+        return camadaPathing.getObjects();
+    }
+
     public float getLarguraMapa() {
 
         return larguraMapa;
@@ -192,6 +212,10 @@ public class MapRenderer {
 
     public float getEntradaX() {
     return ENTRADA_X[mapaAtual];
+   }
+
+    public TiledMapTileLayer getCamadaPathing() {
+    return (TiledMapTileLayer) camadaPathing;
    }
 
     public float getEntradaY() {
