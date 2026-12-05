@@ -1,4 +1,3 @@
-
 package com.dgcrawler.view.render;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -14,11 +13,13 @@ public class MapRenderer {
     private static final String CAMINHO_MAPA = "maps/ambiente.tmx";
     private static final String NOME_CAMADA_COLISOES = "Colisoes";
     private static final String NOME_CAMADA_SPAWN = "SpawnInimigos";
+    private static final String NOME_CAMADA_PATHING = "Pathing";
 
     private TiledMap mapa;
     private OrthogonalTiledMapRenderer renderizadorMapa;
     private TiledMapTileLayer camadaColisoes;
     private MapLayer camadaSpawnInimigos;
+    private MapLayer camadaPathing;
 
     private float larguraMapa;
     private float alturaMapa;
@@ -51,6 +52,15 @@ public class MapRenderer {
             );
         }
 
+        camadaPathing =
+            mapa.getLayers().get(NOME_CAMADA_PATHING);
+
+        if (camadaPathing == null) {
+            throw new IllegalStateException(
+                "A camada Pathing não foi encontrada!"
+            );
+        }
+
         larguraMapa = camadaColisoes.getWidth()
             * camadaColisoes.getTileWidth();
 
@@ -73,6 +83,11 @@ public class MapRenderer {
     public MapObjects getObjetosSpawn() {
 
         return camadaSpawnInimigos.getObjects();
+    }
+
+    public MapObjects getObjetosPathing() {
+
+        return camadaPathing.getObjects();
     }
 
     public float getLarguraMapa() {

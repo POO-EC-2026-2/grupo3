@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="9">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="19">
  <tileset firstgid="1" source="TileSet.tsx"/>
  <layer id="4" name="Colisoes" width="30" height="20" opacity="0">
   <data encoding="base64">
@@ -28,6 +28,14 @@
     <property name="tipo" value="zumbi"/>
    </properties>
    <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="Pathing">
+  <object id="18" x="493.333" y="176">
+   <properties>
+    <property name="spawnId" value="zumbi_sala01"/>
+   </properties>
+   <polyline points="0,0 -120.667,35.6667 -114,164.667 58.6667,157 40.3333,-60.6667"/>
   </object>
  </objectgroup>
 </map>

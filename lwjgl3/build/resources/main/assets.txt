@@ -49,6 +49,8 @@ enemies/zombie/Zombie_Small_Up_Walk-Sheet6.png
 fonts/Cinzel-Bold.ttf
 fonts/Cinzel-Regular.ttf
 fonts/CormorantGaramond-Regular.ttf
+inventario/inv1.0.png
+inventario/marcador.png
 libgdx.png
 maps/ForgottenMemories/Props.png
 maps/ForgottenMemories/TileSet.png

@@ -80,6 +80,13 @@ public class ExplorationController {
         camera.update();
     }
 
+    public void iniciarCombate() {
+
+        if (estado == ExplorationState.EXPLORANDO) {
+            estado = ExplorationState.EM_COMBATE;
+        }
+    }
+
     public void pausar() {
 
         if (estado == ExplorationState.EXPLORANDO) {
