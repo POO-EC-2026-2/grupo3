@@ -104,12 +104,12 @@
  <objectgroup id="5" name="Transições" visible="0" locked="1">
   <object id="3" x="1" y="136" width="42" height="167">
    <properties>
-    <property name="transicao" value="UndeadCrypt-room1"/>
+    <property name="voltar" value="UndeadCrypt-room1"/>
    </properties>
   </object>
   <object id="4" x="938" y="137" width="37" height="172">
    <properties>
-    <property name="transicao" value="UndeadCrypt-room2"/>
+    <property name="avancar" value="UndeadCrypt-room2"/>
    </properties>
   </object>
  </objectgroup>

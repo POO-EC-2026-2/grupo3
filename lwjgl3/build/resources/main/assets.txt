@@ -57,7 +57,523 @@ maps/ForgottenMemories/TileSet.png
 maps/ForgottenMemories/Trees.png
 maps/ForgottenMemories/Trees_seperated.png
 maps/ForgottenMemories/WaterTiles-6frames.png
+maps/Imagens/Aurora Tileset.png
+maps/Imagens/BRIDGE - DAY.png
+maps/Imagens/BRIDGE - NIGHT.png
+maps/Imagens/Bones_shadow1_1.png
+maps/Imagens/Bones_shadow1_10.png
+maps/Imagens/Bones_shadow1_11.png
+maps/Imagens/Bones_shadow1_12.png
+maps/Imagens/Bones_shadow1_13.png
+maps/Imagens/Bones_shadow1_14.png
+maps/Imagens/Bones_shadow1_15.png
+maps/Imagens/Bones_shadow1_16.png
+maps/Imagens/Bones_shadow1_17.png
+maps/Imagens/Bones_shadow1_18.png
+maps/Imagens/Bones_shadow1_2.png
+maps/Imagens/Bones_shadow1_3.png
+maps/Imagens/Bones_shadow1_4.png
+maps/Imagens/Bones_shadow1_5.png
+maps/Imagens/Bones_shadow1_6.png
+maps/Imagens/Bones_shadow1_7.png
+maps/Imagens/Bones_shadow1_8.png
+maps/Imagens/Bones_shadow1_9.png
+maps/Imagens/Bones_shadow2_1.png
+maps/Imagens/Bones_shadow2_10.png
+maps/Imagens/Bones_shadow2_11.png
+maps/Imagens/Bones_shadow2_12.png
+maps/Imagens/Bones_shadow2_13.png
+maps/Imagens/Bones_shadow2_15.png
+maps/Imagens/Bones_shadow2_16.png
+maps/Imagens/Bones_shadow2_17.png
+maps/Imagens/Bones_shadow2_18.png
+maps/Imagens/Bones_shadow2_2.png
+maps/Imagens/Bones_shadow2_3.png
+maps/Imagens/Bones_shadow2_4-1.png
+maps/Imagens/Bones_shadow2_4.png
+maps/Imagens/Bones_shadow2_5.png
+maps/Imagens/Bones_shadow2_6.png
+maps/Imagens/Bones_shadow2_7.png
+maps/Imagens/Bones_shadow2_8.png
+maps/Imagens/Bones_shadow2_9.png
+maps/Imagens/Bones_shadow3_1.png
+maps/Imagens/Bones_shadow3_10.png
+maps/Imagens/Bones_shadow3_11.png
+maps/Imagens/Bones_shadow3_12.png
+maps/Imagens/Bones_shadow3_13.png
+maps/Imagens/Bones_shadow3_14.png
+maps/Imagens/Bones_shadow3_15.png
+maps/Imagens/Bones_shadow3_16.png
+maps/Imagens/Bones_shadow3_17.png
+maps/Imagens/Bones_shadow3_18.png
+maps/Imagens/Bones_shadow3_2.png
+maps/Imagens/Bones_shadow3_3.png
+maps/Imagens/Bones_shadow3_4.png
+maps/Imagens/Bones_shadow3_5.png
+maps/Imagens/Bones_shadow3_6.png
+maps/Imagens/Bones_shadow3_7.png
+maps/Imagens/Bones_shadow3_8.png
+maps/Imagens/Bones_shadow3_9.png
+maps/Imagens/Bridges.png
+maps/Imagens/Broken_ tree_shadow3_1.png
+maps/Imagens/Broken_ tree_shadow3_2.png
+maps/Imagens/Broken_ tree_shadow3_3.png
+maps/Imagens/Broken_ tree_shadow3_4.png
+maps/Imagens/Broken_ tree_shadow3_5.png
+maps/Imagens/Broken_ tree_shadow3_6.png
+maps/Imagens/Broken_ tree_shadow3_7.png
+maps/Imagens/Broken_tree_shadow1_1.png
+maps/Imagens/Broken_tree_shadow1_2.png
+maps/Imagens/Broken_tree_shadow1_3.png
+maps/Imagens/Broken_tree_shadow1_4.png
+maps/Imagens/Broken_tree_shadow1_5.png
+maps/Imagens/Broken_tree_shadow1_6.png
+maps/Imagens/Broken_tree_shadow1_7.png
+maps/Imagens/Broken_tree_shadow2_1-1.png
+maps/Imagens/Broken_tree_shadow2_1.png
+maps/Imagens/Broken_tree_shadow2_2-1.png
+maps/Imagens/Broken_tree_shadow2_2.png
+maps/Imagens/Broken_tree_shadow2_3-1.png
+maps/Imagens/Broken_tree_shadow2_3.png
+maps/Imagens/Broken_tree_shadow2_4.png
+maps/Imagens/Broken_tree_shadow2_5.png
+maps/Imagens/Broken_tree_shadow2_6.png
+maps/Imagens/Broken_tree_shadow2_7.png
+maps/Imagens/CHURCH - DAY.png
+maps/Imagens/CHURCH - NIGHT.png
+maps/Imagens/Chest.png
+maps/Imagens/Crystal_shadow1_1.png
+maps/Imagens/Crystal_shadow1_2.png
+maps/Imagens/Crystal_shadow1_3.png
+maps/Imagens/Crystal_shadow1_4.png
+maps/Imagens/Crystal_shadow2_1.png
+maps/Imagens/Crystal_shadow2_2.png
+maps/Imagens/Crystal_shadow2_3.png
+maps/Imagens/Crystal_shadow2_4.png
+maps/Imagens/Crystal_shadow3_1.png
+maps/Imagens/Crystal_shadow3_2.png
+maps/Imagens/Crystal_shadow3_3.png
+maps/Imagens/Crystal_shadow3_4.png
+maps/Imagens/Crystal_vermelho1_1.png
+maps/Imagens/Crystal_vermelho1_2.png
+maps/Imagens/Dead_arm_shadow1_1.png
+maps/Imagens/Dead_arm_shadow1_2.png
+maps/Imagens/Dead_arm_shadow1_3.png
+maps/Imagens/Dead_arm_shadow1_4.png
+maps/Imagens/Dead_arm_shadow2_1.png
+maps/Imagens/Dead_arm_shadow2_2.png
+maps/Imagens/Dead_arm_shadow2_3.png
+maps/Imagens/Dead_arm_shadow2_4.png
+maps/Imagens/Dead_arm_shadow3_1.png
+maps/Imagens/Dead_arm_shadow3_2.png
+maps/Imagens/Dead_arm_shadow3_3.png
+maps/Imagens/Dead_arm_shadow3_4.png
+maps/Imagens/Dead_tree_shadow1_1.png
+maps/Imagens/Dead_tree_shadow1_2.png
+maps/Imagens/Dead_tree_shadow1_3.png
+maps/Imagens/Dead_tree_shadow3_1.png
+maps/Imagens/Dead_tree_shadow3_2.png
+maps/Imagens/Dead_tree_shadow3_3.png
+maps/Imagens/Details.png
+maps/Imagens/Dungeon_Tileset.png
+maps/Imagens/FENCE 1 - DAY.png
+maps/Imagens/FENCE 1 - NIGHT.png
+maps/Imagens/FENCE 2 - DAY.png
+maps/Imagens/FENCE 2 - NIGHT.png
+maps/Imagens/Fire.png
+maps/Imagens/FreePack.png
+maps/Imagens/GRASS DETAIL 1 - DAY.png
+maps/Imagens/GRASS DETAIL 1 - NIGHT.png
+maps/Imagens/GRASS DETAIL 2 - DAY.png
+maps/Imagens/GRASS DETAIL 2 - NIGHT.png
+maps/Imagens/GRASS DETAIL 3 - DAY.png
+maps/Imagens/GRASS DETAIL 3 - NIGHT.png
+maps/Imagens/GRASS DETAIL 4 - DAY.png
+maps/Imagens/GRASS DETAIL 4 - NIGHT.png
+maps/Imagens/GRASS DETAIL 5 - DAY.png
+maps/Imagens/GRASS DETAIL 5 - NIGHT.png
+maps/Imagens/GRASS DETAIL 6 - DAY.png
+maps/Imagens/GRASS DETAIL 6 - NIGHT.png
+maps/Imagens/GRASS TILE - DAY.png
+maps/Imagens/GRASS TILE - NIGHT.png
+maps/Imagens/GROUND DETAIL 1 - DAY.png
+maps/Imagens/GROUND DETAIL 1 - NIGHT.png
+maps/Imagens/GROUND DETAIL 2 - DAY.png
+maps/Imagens/GROUND DETAIL 2 - NIGHT.png
+maps/Imagens/GROUND DETAIL 3 - DAY.png
+maps/Imagens/GROUND DETAIL 3 - NIGHT.png
+maps/Imagens/GROUND DETAIL 4 - DAY.png
+maps/Imagens/GROUND DETAIL 4 - NIGHT.png
+maps/Imagens/GROUND DETAIL 5 - DAY.png
+maps/Imagens/GROUND DETAIL 5 - NIGHT.png
+maps/Imagens/GROUND TILE - DAY.png
+maps/Imagens/GROUND TILE - NIGHT.png
+maps/Imagens/Gate.png
+maps/Imagens/Grass 2 layer.png
+maps/Imagens/Grass.png
+maps/Imagens/Grave_shadow1_1.png
+maps/Imagens/Grave_shadow1_10.png
+maps/Imagens/Grave_shadow1_11.png
+maps/Imagens/Grave_shadow1_12.png
+maps/Imagens/Grave_shadow1_13.png
+maps/Imagens/Grave_shadow1_14.png
+maps/Imagens/Grave_shadow1_15.png
+maps/Imagens/Grave_shadow1_16.png
+maps/Imagens/Grave_shadow1_17.png
+maps/Imagens/Grave_shadow1_2.png
+maps/Imagens/Grave_shadow1_3.png
+maps/Imagens/Grave_shadow1_4.png
+maps/Imagens/Grave_shadow1_5.png
+maps/Imagens/Grave_shadow1_6.png
+maps/Imagens/Grave_shadow1_7.png
+maps/Imagens/Grave_shadow1_8.png
+maps/Imagens/Grave_shadow1_9.png
+maps/Imagens/Grave_shadow2_1.png
+maps/Imagens/Grave_shadow2_10.png
+maps/Imagens/Grave_shadow2_11.png
+maps/Imagens/Grave_shadow2_12.png
+maps/Imagens/Grave_shadow2_13.png
+maps/Imagens/Grave_shadow2_14.png
+maps/Imagens/Grave_shadow2_15.png
+maps/Imagens/Grave_shadow2_16.png
+maps/Imagens/Grave_shadow2_17.png
+maps/Imagens/Grave_shadow2_2.png
+maps/Imagens/Grave_shadow2_3.png
+maps/Imagens/Grave_shadow2_4.png
+maps/Imagens/Grave_shadow2_5.png
+maps/Imagens/Grave_shadow2_6.png
+maps/Imagens/Grave_shadow2_7.png
+maps/Imagens/Grave_shadow2_8.png
+maps/Imagens/Grave_shadow2_9.png
+maps/Imagens/Grave_shadow3_1.png
+maps/Imagens/Grave_shadow3_10.png
+maps/Imagens/Grave_shadow3_11.png
+maps/Imagens/Grave_shadow3_12.png
+maps/Imagens/Grave_shadow3_13.png
+maps/Imagens/Grave_shadow3_14.png
+maps/Imagens/Grave_shadow3_15.png
+maps/Imagens/Grave_shadow3_16.png
+maps/Imagens/Grave_shadow3_17.png
+maps/Imagens/Grave_shadow3_2.png
+maps/Imagens/Grave_shadow3_3.png
+maps/Imagens/Grave_shadow3_4.png
+maps/Imagens/Grave_shadow3_5.png
+maps/Imagens/Grave_shadow3_6.png
+maps/Imagens/Grave_shadow3_7.png
+maps/Imagens/Grave_shadow3_8.png
+maps/Imagens/Grave_shadow3_9.png
+maps/Imagens/Ground_rocks.png
+maps/Imagens/HOUSE 1 - DAY.png
+maps/Imagens/HOUSE 1 - NIGHT.png
+maps/Imagens/HOUSE 2 - DAY.png
+maps/Imagens/HOUSE 2 - NIGHT.png
+maps/Imagens/Lich_shadow1.png
+maps/Imagens/Lich_shadow2.png
+maps/Imagens/Lich_shadow3.png
+maps/Imagens/Meat.png
+maps/Imagens/Objects.png
+maps/Imagens/Other_objects.png
+maps/Imagens/Overworld_Tileset.png
+maps/Imagens/PIT - DAY.png
+maps/Imagens/PIT - NIGHT.png
+maps/Imagens/Pile_sculls_shadow1.png
+maps/Imagens/Pile_sculls_shadow2.png
+maps/Imagens/Pile_sculls_shadow3.png
+maps/Imagens/PlantShadow.png
+maps/Imagens/Plant__shadow2_1.png
+maps/Imagens/Plant__shadow2_2.png
+maps/Imagens/Plant__shadow2_3.png
+maps/Imagens/Plant__shadow2_4.png
+maps/Imagens/Plant__shadow2_5.png
+maps/Imagens/Plant_shadow1_1.png
+maps/Imagens/Plant_shadow1_2.png
+maps/Imagens/Plant_shadow1_3.png
+maps/Imagens/Plant_shadow1_4.png
+maps/Imagens/Plant_shadow1_5.png
+maps/Imagens/Plant_shadow3_1.png
+maps/Imagens/Plant_shadow3_2.png
+maps/Imagens/Plant_shadow3_3.png
+maps/Imagens/Plant_shadow3_4.png
+maps/Imagens/Plant_shadow3_5.png
+maps/Imagens/Plants.png
+maps/Imagens/Props.png
+maps/Imagens/Rock_shadow1_1.png
+maps/Imagens/Rock_shadow1_2.png
+maps/Imagens/Rock_shadow1_3.png
+maps/Imagens/Rock_shadow1_4.png
+maps/Imagens/Rock_shadow1_5.png
+maps/Imagens/Rock_shadow2_1.png
+maps/Imagens/Rock_shadow2_2.png
+maps/Imagens/Rock_shadow2_3.png
+maps/Imagens/Rock_shadow2_4.png
+maps/Imagens/Rock_shadow2_5.png
+maps/Imagens/Rock_shadow3_1.png
+maps/Imagens/Rock_shadow3_2.png
+maps/Imagens/Rock_shadow3_3.png
+maps/Imagens/Rock_shadow3_4.png
+maps/Imagens/Rock_shadow3_5.png
+maps/Imagens/Ruin_shadow1_1.png
+maps/Imagens/Ruin_shadow1_2.png
+maps/Imagens/Ruin_shadow1_3.png
+maps/Imagens/Ruin_shadow1_4.png
+maps/Imagens/Ruin_shadow1_5.png
+maps/Imagens/Ruin_shadow2_1.png
+maps/Imagens/Ruin_shadow2_2.png
+maps/Imagens/Ruin_shadow2_3.png
+maps/Imagens/Ruin_shadow2_4.png
+maps/Imagens/Ruin_shadow2_5.png
+maps/Imagens/Ruin_shadow3_1.png
+maps/Imagens/Ruin_shadow3_2.png
+maps/Imagens/Ruin_shadow3_3.png
+maps/Imagens/Ruin_shadow3_4.png
+maps/Imagens/Ruin_shadow3_5.png
+maps/Imagens/STAIRS - DAY.png
+maps/Imagens/STAIRS - NIGHT.png
+maps/Imagens/Scull_door_shadow1.png
+maps/Imagens/Scull_door_shadow2.png
+maps/Imagens/Scull_door_shadow3.png
+maps/Imagens/TERRAIN SET 1 - DAY.png
+maps/Imagens/TERRAIN SET 1 - NIGHT.png
+maps/Imagens/TERRAIN SET 2 - DAY.png
+maps/Imagens/TERRAIN SET 2 - NIGHT.png
+maps/Imagens/TERRAIN SET 3 - DAY.png
+maps/Imagens/TERRAIN SET 3 - NIGHT.png
+maps/Imagens/TERRAIN SET 3 CURVES - DAY.png
+maps/Imagens/TERRAIN SET 3 CURVES - NIGHT.png
+maps/Imagens/TERRAIN SET 4 - DAY.png
+maps/Imagens/TERRAIN SET 4 - NIGHT.png
+maps/Imagens/TERRAIN SET 4 CURVES - DAY.png
+maps/Imagens/TERRAIN SET 4 CURVES - NIGHT.png
+maps/Imagens/TERRAIN SET 5 - DAY.png
+maps/Imagens/TERRAIN SET 5 - NIGHT.png
+maps/Imagens/TREE 1 - DAY.png
+maps/Imagens/TREE 1 - NIGHT.png
+maps/Imagens/TREE 2 - DAY.png
+maps/Imagens/TREE 2 - NIGHT.png
+maps/Imagens/TREE 3 - DAY.png
+maps/Imagens/TREE 3 - NIGHT.png
+maps/Imagens/TX Plant - Copia.png
+maps/Imagens/TX Plant with Shadow.png
+maps/Imagens/TX Plant.png
+maps/Imagens/TX Player - Copia.png
+maps/Imagens/TX Player.png
+maps/Imagens/TX Props - Copia.png
+maps/Imagens/TX Props with Shadow.png
+maps/Imagens/TX Props.png
+maps/Imagens/TX Shadow - Copia.png
+maps/Imagens/TX Shadow Plant - Copia.png
+maps/Imagens/TX Shadow Plant.png
+maps/Imagens/TX Shadow.png
+maps/Imagens/TX Struct - Copia.png
+maps/Imagens/TX Struct.png
+maps/Imagens/TX Tileset Grass - Copia.png
+maps/Imagens/TX Tileset Grass.png
+maps/Imagens/TX Tileset Stone Ground - Copia.png
+maps/Imagens/TX Tileset Stone Ground.png
+maps/Imagens/TX Tileset Wall - Copia.png
+maps/Imagens/TX Tileset Wall.png
+maps/Imagens/Thorn_palnt_shadow2_1.png
+maps/Imagens/Thorn_palnt_shadow2_2.png
+maps/Imagens/Thorn_palnt_shadow2_3.png
+maps/Imagens/Thorn_palnt_shadow2_4.png
+maps/Imagens/Thorn_palnt_shadow2_5.png
+maps/Imagens/Thorn_palnt_shadow2_6.png
+maps/Imagens/Thorn_plant_shadow1_1.png
+maps/Imagens/Thorn_plant_shadow1_2.png
+maps/Imagens/Thorn_plant_shadow1_3.png
+maps/Imagens/Thorn_plant_shadow1_4.png
+maps/Imagens/Thorn_plant_shadow1_5.png
+maps/Imagens/Thorn_plant_shadow1_6.png
+maps/Imagens/Thorn_plant_shadow3_1.png
+maps/Imagens/Thorn_plant_shadow3_2.png
+maps/Imagens/Thorn_plant_shadow3_3.png
+maps/Imagens/Thorn_plant_shadow3_4.png
+maps/Imagens/Thorn_plant_shadow3_5.png
+maps/Imagens/Thorn_plant_shadow3_6.png
+maps/Imagens/Tiled_Map.png
+maps/Imagens/Torch.png
+maps/Imagens/Tree_shadow1_1.png
+maps/Imagens/Tree_shadow1_2.png
+maps/Imagens/Tree_shadow1_3.png
+maps/Imagens/Tree_shadow2_1.png
+maps/Imagens/Tree_shadow2_2.png
+maps/Imagens/Tree_shadow2_3.png
+maps/Imagens/Tree_shadow3_1.png
+maps/Imagens/Tree_shadow3_2.png
+maps/Imagens/Tree_shadow3_3.png
+maps/Imagens/WATER DETAIL 1 - DAY.png
+maps/Imagens/WATER DETAIL 1 - NIGHT.png
+maps/Imagens/WATER DETAIL 2 - DAY.png
+maps/Imagens/WATER DETAIL 2 - NIGHT.png
+maps/Imagens/WATER DETAIL 3 - DAY.png
+maps/Imagens/WATER DETAIL 3 - NIGHT.png
+maps/Imagens/WATER DETAIL 4 - DAY.png
+maps/Imagens/WATER DETAIL 4 - NIGHT.png
+maps/Imagens/WATER DETAIL 5 - DAY.png
+maps/Imagens/WATER DETAIL 5 - NIGHT.png
+maps/Imagens/WATER TILE - DAY.png
+maps/Imagens/WATER TILE - NIGHT.png
+maps/Imagens/Wall.png
+maps/Imagens/Water_coasts.png
+maps/Imagens/Water_coasts_animation.png
+maps/Imagens/andar2tileset.png
+maps/Imagens/andar3tileset.png
+maps/Imagens/arenadodragao.png
+maps/Imagens/candleA_01.png
+maps/Imagens/candleA_02.png
+maps/Imagens/candleA_03.png
+maps/Imagens/candleA_04.png
+maps/Imagens/candleB_01.png
+maps/Imagens/candleB_02.png
+maps/Imagens/candleB_03.png
+maps/Imagens/candleB_04.png
+maps/Imagens/cobblestone_tiles_brown.png
+maps/Imagens/cobblestone_tiles_grey.png
+maps/Imagens/decorative.png
+maps/Imagens/decorative_cracks_coasts_animation.png
+maps/Imagens/decorative_cracks_floor.png
+maps/Imagens/decorative_cracks_walls.png
+maps/Imagens/doors_lever_chest_animation.png
+maps/Imagens/environment.png
+maps/Imagens/exterior.png
+maps/Imagens/fire_animation.png
+maps/Imagens/fire_animation2.png
+maps/Imagens/fire_trap.png
+maps/Imagens/full.png
+maps/Imagens/houses.png
+maps/Imagens/mainlevbuild.png
+maps/Imagens/marble_fence.png
+maps/Imagens/market_assets.png
+maps/Imagens/nature_assets.png
+maps/Imagens/objetosF2.png
+maps/Imagens/objetosT2.png
+maps/Imagens/pedestals.png
+maps/Imagens/portal-Sheet.png
+maps/Imagens/spike_0.png
+maps/Imagens/spike_1.png
+maps/Imagens/spike_2.png
+maps/Imagens/spike_3.png
+maps/Imagens/spike_4.png
+maps/Imagens/supplies_objects.png
+maps/Imagens/tileset_fundo_transparente (1).png
+maps/Imagens/torch_1.png
+maps/Imagens/torch_2.png
+maps/Imagens/torch_3.png
+maps/Imagens/torch_4.png
+maps/Imagens/trap_animation.png
+maps/Imagens/trap_plate.png
+maps/Imagens/trap_saw.png
+maps/Imagens/village_assets.png
+maps/Imagens/walls_floor.png
+maps/Imagens/water_detilazation_v2.png
+maps/Imagens/wooden_fence.png
+maps/Mapas/Dragon'sCave1.tmx
+maps/Mapas/DragonBossArena.tmx
+maps/Mapas/Exterior1.tmx
+maps/Mapas/Exterior2.tmx
+maps/Mapas/TheDepths1.tmx
+maps/Mapas/TheDepths2.tmx
+maps/Mapas/TheDepths3.tmx
+maps/Mapas/TheDepthsBoss.tmx
+maps/Mapas/UndeadCripty-room1.tmx
+maps/Mapas/UndeadCripty-room2.tmx
+maps/Mapas/UndeadCrypt-HALL1.tmx
 maps/TileSet.tsx
+maps/TileSets/Aurora Tileset.tsx
+maps/TileSets/Bones_shadow1_1.tsx
+maps/TileSets/Bones_shadow1_17.tsx
+maps/TileSets/Bones_shadow2_11.tsx
+maps/TileSets/Bones_shadow2_4.tsx
+maps/TileSets/Bones_shadow3_10.tsx
+maps/TileSets/Bones_shadow3_3.tsx
+maps/TileSets/Bones_shadow3_6.tsx
+maps/TileSets/Bones_shadow3_7.tsx
+maps/TileSets/Bones_shadow3_8.tsx
+maps/TileSets/Bones_shadow3_9.tsx
+maps/TileSets/Bridges.tsx
+maps/TileSets/Broken_tree_shadow1_1.tsx
+maps/TileSets/Broken_tree_shadow1_4.tsx
+maps/TileSets/Broken_tree_shadow2_2.tsx
+maps/TileSets/Chest.tsx
+maps/TileSets/Crystal_shadow3_2.tsx
+maps/TileSets/Crystal_vermelho1_1.tsx
+maps/TileSets/Crystal_vermelho1_2.tsx
+maps/TileSets/Dead_arm_shadow1_2.tsx
+maps/TileSets/Dead_arm_shadow3_1.tsx
+maps/TileSets/Dead_arm_shadow3_3.tsx
+maps/TileSets/Dead_arm_shadow3_4.tsx
+maps/TileSets/Dead_tree_shadow3_1.tsx
+maps/TileSets/Dead_tree_shadow3_2.tsx
+maps/TileSets/Details.tsx
+maps/TileSets/Dungeon_Tileset.tsx
+maps/TileSets/Fire.tsx
+maps/TileSets/FreePack.tsx
+maps/TileSets/Gate.tsx
+maps/TileSets/Grass.tsx
+maps/TileSets/Grave_shadow2_10.tsx
+maps/TileSets/Grave_shadow3_2.tsx
+maps/TileSets/Grave_shadow3_6.tsx
+maps/TileSets/Grave_shadow3_9.tsx
+maps/TileSets/Ground_rocks.tsx
+maps/TileSets/Lich_shadow1.tsx
+maps/TileSets/Lich_shadow2.tsx
+maps/TileSets/Lich_shadow3.tsx
+maps/TileSets/Meat.tsx
+maps/TileSets/Objects.tsx
+maps/TileSets/Other_objects.tsx
+maps/TileSets/Overworld_Tileset.tsx
+maps/TileSets/Pile_sculls_shadow2.tsx
+maps/TileSets/Plant_shadow3_2.tsx
+maps/TileSets/Plants.tsx
+maps/TileSets/Props.tsx
+maps/TileSets/Rock_shadow1_2.tsx
+maps/TileSets/Rock_shadow3_3.tsx
+maps/TileSets/Ruin_shadow2_2.tsx
+maps/TileSets/Ruin_shadow3_1.tsx
+maps/TileSets/Ruin_shadow3_2.tsx
+maps/TileSets/Ruin_shadow3_3.tsx
+maps/TileSets/Ruin_shadow3_4.tsx
+maps/TileSets/Scull_door_shadow3.tsx
+maps/TileSets/TREE 2 - DAY.tsx
+maps/TileSets/TX Plant with Shadow.tsx
+maps/TileSets/TX Plant.tsx
+maps/TileSets/TX Props with Shadow.tsx
+maps/TileSets/TX Props.tsx
+maps/TileSets/TX Shadow Plant.tsx
+maps/TileSets/TX Struct.tsx
+maps/TileSets/TX Tileset Grass.tsx
+maps/TileSets/TX Tileset Stone Ground.tsx
+maps/TileSets/TX Tileset Wall.tsx
+maps/TileSets/Thorn_palnt_shadow2_2.tsx
+maps/TileSets/Thorn_plant_shadow3_1.tsx
+maps/TileSets/Thorn_plant_shadow3_2.tsx
+maps/TileSets/Tiled_Map.tsx
+maps/TileSets/Tree_shadow1_1.tsx
+maps/TileSets/Tree_shadow3_1.tsx
+maps/TileSets/Tree_shadow3_2.tsx
+maps/TileSets/Wall.tsx
+maps/TileSets/Water_coasts.tsx
+maps/TileSets/andar2tileset.tsx
+maps/TileSets/andar3tileset.tsx
+maps/TileSets/arenadodragao.tsx
+maps/TileSets/cobblestone_tiles_brown.tsx
+maps/TileSets/cobblestone_tiles_grey.tsx
+maps/TileSets/decorative.tsx
+maps/TileSets/environment.tsx
+maps/TileSets/exterior.tsx
+maps/TileSets/houses.tsx
+maps/TileSets/image_7c76fefb.tsx
+maps/TileSets/mainlevbuild.tsx
+maps/TileSets/marble_fence.tsx
+maps/TileSets/nature_assets.tsx
+maps/TileSets/objetosF2.tsx
+maps/TileSets/objetosT2.tsx
+maps/TileSets/pedestals.tsx
+maps/TileSets/portal-Sheet.tsx
+maps/TileSets/supplies_objects.tsx
+maps/TileSets/tileset_fundo_transparente (1).tsx
+maps/TileSets/village_assets.tsx
+maps/TileSets/wooden_fence.tsx
 maps/ambiente.tmx
 maps/mainlevbuild01.tsx
 maps/teste.tmx
