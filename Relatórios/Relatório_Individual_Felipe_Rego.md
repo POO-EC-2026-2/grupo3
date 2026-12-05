@@ -34,6 +34,8 @@ Redação da documentação técnica em Markdown contendo:
 * Tabela de responsabilidades das classes e interfaces do pacote model.
 * Explicação das regras de negócio: validação de atributos via setters, efeitos por turno, mecânicas de inventário/troca de armas e passo a passo do combate.
 * Descrição do funcionamento da camada de repositórios (inicialização de tabelas, CRUD e cache em memória).
+<img width="1600" height="157" alt="Github1" src="https://github.com/user-attachments/assets/621becd5-b2d9-4282-9a62-dd57a6c75a13" />
+<img width="1601" height="321" alt="Github2" src="https://github.com/user-attachments/assets/b62abbb0-70e0-4b45-b5fb-c3b8a6425808" />
 
 ---
 
