@@ -22,7 +22,6 @@ public class HabilidadeRepository {
 
     public HabilidadeRepository(Database database) throws SQLException {
         this.database = database;
-
         this.loadedHabilidades = new ArrayList<>();
         this.loadedHabilidade = null;
 
@@ -37,7 +36,41 @@ public class HabilidadeRepository {
         );
     }
 
+    private void removerDoCachePorId(int id) {
+        Iterator<Habilidade> iterator = loadedHabilidades.iterator();
+
+        while (iterator.hasNext()) {
+            Habilidade atual = iterator.next();
+
+            if (atual.getIdSkill() == id) {
+                iterator.remove();
+            }
+        }
+
+        if (loadedHabilidade != null &&
+            loadedHabilidade.getIdSkill() == id) {
+            loadedHabilidade = null;
+        }
+    }
+
+    private void adicionarOuAtualizarCache(Habilidade habilidade) {
+        if (habilidade == null) {
+            return;
+        }
+
+        int id = habilidade.getIdSkill();
+
+        removerDoCachePorId(id);
+
+        loadedHabilidades.add(habilidade);
+        loadedHabilidade = habilidade;
+    }
+
     public Habilidade create(Habilidade habilidade) {
+        if (habilidade == null) {
+            return null;
+        }
+
         try {
             int nrows = dao.create(habilidade);
 
@@ -45,19 +78,25 @@ public class HabilidadeRepository {
                 throw new SQLException("Objeto não foi salvo!");
             }
 
-            this.loadedHabilidade = habilidade;
-            this.loadedHabilidades.add(habilidade);
+            adicionarOuAtualizarCache(habilidade);
+
+            return habilidade;
 
         } catch (SQLException e) {
             e.printStackTrace();
+            return null;
         }
-
-        return habilidade;
     }
 
     public void update(Habilidade habilidade) {
+        if (habilidade == null) {
+            return;
+        }
+
         try {
             dao.update(habilidade);
+            adicionarOuAtualizarCache(habilidade);
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -73,21 +112,7 @@ public class HabilidadeRepository {
 
             dao.deleteById(id);
 
-            Iterator<Habilidade> iterator =
-                loadedHabilidades.iterator();
-
-            while (iterator.hasNext()) {
-                Habilidade atual = iterator.next();
-
-                if (atual.getIdSkill() == id) {
-                    iterator.remove();
-                }
-            }
-
-            if (loadedHabilidade != null &&
-                loadedHabilidade.getIdSkill() == id) {
-                loadedHabilidade = null;
-            }
+            removerDoCachePorId(id);
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -96,36 +121,39 @@ public class HabilidadeRepository {
 
     public Habilidade loadFromId(int id) {
         try {
-            this.loadedHabilidade = dao.queryForId(id);
+            Habilidade habilidade = dao.queryForId(id);
 
-            if (this.loadedHabilidade != null &&
-                !this.loadedHabilidades.contains(this.loadedHabilidade)) {
-
-                this.loadedHabilidades.add(this.loadedHabilidade);
+            if (habilidade == null) {
+                loadedHabilidade = null;
+                return null;
             }
+
+            adicionarOuAtualizarCache(habilidade);
+
+            return habilidade;
 
         } catch (SQLException e) {
             e.printStackTrace();
+            loadedHabilidade = null;
+            return null;
         }
-
-        return this.loadedHabilidade;
     }
 
     public List<Habilidade> loadAll() {
         try {
-            this.loadedHabilidades = dao.queryForAll();
+            loadedHabilidades = dao.queryForAll();
 
-            if (!this.loadedHabilidades.isEmpty()) {
-                this.loadedHabilidade = this.loadedHabilidades.get(0);
+            if (!loadedHabilidades.isEmpty()) {
+                loadedHabilidade = loadedHabilidades.get(0);
             } else {
-                this.loadedHabilidade = null;
+                loadedHabilidade = null;
             }
 
         } catch (SQLException e) {
             e.printStackTrace();
         }
 
-        return this.loadedHabilidades;
+        return loadedHabilidades;
     }
 
     public List<Habilidade> getLoadedHabilidades() {

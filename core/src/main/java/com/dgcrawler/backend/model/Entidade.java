@@ -187,4 +187,6 @@ public abstract class Entidade {
 
         return false;
     }
+
+    
 }

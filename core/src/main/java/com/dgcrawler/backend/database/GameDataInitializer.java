@@ -250,6 +250,7 @@ public class GameDataInitializer {
 
             new Habilidade(3, false, false, false, false, false,
                 "Slash", "Arranhão", 0)
+
         );
 
         inicializarHabilidades(habilidades);

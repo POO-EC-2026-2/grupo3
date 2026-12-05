@@ -10,6 +10,7 @@ import com.j256.ormlite.table.TableUtils;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 public class MonstroRepository {
 
@@ -21,7 +22,6 @@ public class MonstroRepository {
 
     public MonstroRepository(Database database) throws SQLException {
         this.database = database;
-
         this.loadedMonstros = new ArrayList<>();
         this.loadedMonstro = null;
 
@@ -36,7 +36,47 @@ public class MonstroRepository {
         );
     }
 
+    private void removerDoCachePorId(int id) {
+        Iterator<Monstro> iterator = loadedMonstros.iterator();
+
+        while (iterator.hasNext()) {
+            Monstro atual = iterator.next();
+
+            if (atual.getId() == id) {
+                iterator.remove();
+            }
+        }
+
+        if (loadedMonstro != null && loadedMonstro.getId() == id) {
+            loadedMonstro = null;
+        }
+    }
+
+    private void sincronizarCache(Monstro monstro) throws SQLException {
+        if (monstro == null) {
+            return;
+        }
+
+        int id = monstro.getId();
+
+        for (Monstro atual : loadedMonstros) {
+            if (atual.getId() == id && atual != monstro) {
+                dao.refresh(atual);
+            }
+        }
+
+        if (loadedMonstro != null &&
+            loadedMonstro.getId() == id &&
+            loadedMonstro != monstro) {
+            dao.refresh(loadedMonstro);
+        }
+    }
+
     public Monstro create(Monstro monstro) {
+        if (monstro == null) {
+            return null;
+        }
+
         try {
             int nrows = dao.create(monstro);
 
@@ -44,32 +84,45 @@ public class MonstroRepository {
                 throw new SQLException("Objeto não foi salvo!");
             }
 
-            this.loadedMonstro = monstro;
-            this.loadedMonstros.add(monstro);
+            loadedMonstros.add(monstro);
+            loadedMonstro = monstro;
+
+            return monstro;
 
         } catch (SQLException e) {
             e.printStackTrace();
+            return null;
         }
-
-        return monstro;
     }
 
     public void update(Monstro monstro) {
+        if (monstro == null) {
+            return;
+        }
+
         try {
-            dao.update(monstro);
+            int nrows = dao.update(monstro);
+
+            if (nrows > 0) {
+                sincronizarCache(monstro);
+            }
+
         } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
     public void delete(Monstro monstro) {
-        try {
-            dao.delete(monstro);
-            this.loadedMonstros.remove(monstro);
+        if (monstro == null) {
+            return;
+        }
 
-            if (this.loadedMonstro == monstro) {
-                this.loadedMonstro = null;
-            }
+        try {
+            int id = monstro.getId();
+
+            dao.deleteById(id);
+
+            removerDoCachePorId(id);
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -78,36 +131,67 @@ public class MonstroRepository {
 
     public Monstro loadFromId(int id) {
         try {
-            this.loadedMonstro = dao.queryForId(id);
-
-            if (this.loadedMonstro != null &&
-                !this.loadedMonstros.contains(this.loadedMonstro)) {
-
-                this.loadedMonstros.add(this.loadedMonstro);
+            if (id <= 0) {
+                loadedMonstro = null;
+                return null;
             }
+
+            Monstro monstro = dao.queryForId(id);
+
+            if (monstro == null) {
+                loadedMonstro = null;
+                return null;
+            }
+
+            loadedMonstros.add(monstro);
+            loadedMonstro = monstro;
+
+            return monstro;
 
         } catch (SQLException e) {
             e.printStackTrace();
+            loadedMonstro = null;
+            return null;
         }
-
-        return this.loadedMonstro;
     }
 
     public List<Monstro> loadAll() {
         try {
-            this.loadedMonstros = dao.queryForAll();
+            List<Monstro> encontrados = dao.queryForAll();
+            List<Monstro> atualizados = new ArrayList<>();
 
-            if (!this.loadedMonstros.isEmpty()) {
-                this.loadedMonstro = this.loadedMonstros.get(0);
+            for (Monstro encontrado : encontrados) {
+                Monstro existente = null;
+
+                for (Monstro carregado : loadedMonstros) {
+                    if (carregado.getId() == encontrado.getId()) {
+                        existente = carregado;
+                        break;
+                    }
+                }
+
+                if (existente != null) {
+                    dao.refresh(existente);
+                    atualizados.add(existente);
+                } else {
+                    atualizados.add(encontrado);
+                }
+            }
+
+            loadedMonstros.clear();
+            loadedMonstros.addAll(atualizados);
+
+            if (!loadedMonstros.isEmpty()) {
+                loadedMonstro = loadedMonstros.get(0);
             } else {
-                this.loadedMonstro = null;
+                loadedMonstro = null;
             }
 
         } catch (SQLException e) {
             e.printStackTrace();
         }
 
-        return this.loadedMonstros;
+        return loadedMonstros;
     }
 
     public List<Monstro> getLoadedMonstros() {
