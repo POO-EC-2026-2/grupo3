@@ -81,67 +81,97 @@ public class GameDataInitializer {
 
     public void inicializarMonstrosIniciais() {
 
-        List<Monstro> monstros = monstroRepository.loadAll();
+        List<Monstro> monstrosExistentes = monstroRepository.loadAll();
 
-        if (monstros != null) {
-            for (Monstro monstro : monstros) {
-
-                if (monstro != null &&
-                    "Zumbi".equalsIgnoreCase(monstro.getNomeMonstro())) {
-
-                    System.out.println("Zumbi já cadastrado.");
-                    return;
-                }
-            }
+        if (monstrosExistentes == null) {
+            monstrosExistentes = new ArrayList<>();
         }
 
-        Habilidade mordida = buscarHabilidade("Mordida");
-        Habilidade arranhao = buscarHabilidade("Arranhão");
+        List<Monstro> monstrosIniciais = List.of(
 
-        if (mordida == null || arranhao == null) {
-            throw new IllegalStateException(
-                "Não foi possível encontrar as habilidades do Zumbi."
-            );
-        }
+            new Monstro(
+                "Zumbi", "Slash",
+                7, 7, 7,
+                9, 10, 0, 0
+            ),
 
-        Monstro zumbi = new Monstro(
-            "Zumbi",
-            "Slash",
-            7,
-            7,
-            7,
-            mordida.getIdSkill(),
-            arranhao.getIdSkill(),
-            0,
-            0
+            new Monstro(
+                "Mimic", "Blunt",
+                10, 4, 10,
+                12, 12, 12, 12
+            ),
+
+            new Monstro(
+                "Ghoul", "Slash",
+                16, 8, 10,
+                13, 13, 14, 10
+            ),
+
+            new Monstro(
+                "Banshee", "N/a",
+                12, 9, 10,
+                15, 15, 16, 15
+            ),
+
+            new Monstro(
+                "Dragão", "Blunt",
+                125, 9, 10,
+                17, 17, 18, 18
+            ),
+
+            new Monstro(
+                "Espírito de fogo", "Blunt",
+                22, 13, 10,
+                19, 19, 20, 4
+            ),
+
+            new Monstro(
+                "Esqueleto", "Blunt",
+                6, 10, 10,
+                21, 21, 10, 21
+            ),
+
+            new Monstro(
+                "Beholder", "Slash",
+                60, 11, 10,
+                22, 23, 24, 25
+            )
         );
 
-        monstroRepository.create(zumbi);
+        for (Monstro monstroInicial : monstrosIniciais) {
 
-        // Confirma se o monstro realmente foi salvo.
-        List<Monstro> monstrosCadastrados = monstroRepository.loadAll();
+            boolean jaExiste = false;
 
-        boolean encontrado = false;
+            for (Monstro monstroExistente : monstrosExistentes) {
 
-        if (monstrosCadastrados != null) {
-            for (Monstro monstro : monstrosCadastrados) {
+                if (monstroExistente != null &&
+                    monstroExistente.getNomeMonstro() != null &&
+                    monstroExistente.getNomeMonstro().equalsIgnoreCase(
+                        monstroInicial.getNomeMonstro()
+                    )) {
 
-                if (monstro != null &&
-                    "Zumbi".equalsIgnoreCase(monstro.getNomeMonstro())) {
-
-                    encontrado = true;
+                    jaExiste = true;
                     break;
                 }
             }
+
+            if (!jaExiste) {
+                monstroRepository.create(monstroInicial);
+                monstrosExistentes.add(monstroInicial);
+
+                System.out.println(
+                    monstroInicial.getNomeMonstro() +
+                    " cadastrado com sucesso."
+                );
+            } else {
+                System.out.println(
+                    monstroInicial.getNomeMonstro() +
+                    " já está cadastrado."
+                );
+            }
         }
 
-        if (!encontrado) {
-            throw new IllegalStateException(
-                "Não foi possível cadastrar o Zumbi no banco de dados."
-            );
-        }
-
-        System.out.println("Zumbi inicial cadastrado.");
+        System.out.println("Inicialização dos monstros concluída.");
     }
 
     private Habilidade buscarHabilidade(String nome) {
@@ -206,19 +236,15 @@ public class GameDataInitializer {
 
             if (!jaExiste) {
                 habilidadeRepository.create(habilidadeInicial);
+                habilidadesExistentes.add(habilidadeInicial);
             }
         }
     }
-
-    // =====================================================
-    // HABILIDADES INICIAIS DO JOGO
-    // =====================================================
 
     public void inicializarHabilidadesIniciais() {
 
         List<Habilidade> habilidades = List.of(
 
-            // Habilidades da espada
             new Habilidade(3, false, false, false, false, false,
                 "Slash", "Corte Duplo", 3),
 
@@ -231,7 +257,6 @@ public class GameDataInitializer {
             new Habilidade(8, false, true, false, false, false,
                 "Slash", "Corte Escarlate", 5),
 
-            // Habilidades do martelo
             new Habilidade(4, false, false, false, false, false,
                 "Blunt", "Golpe Esmagador", 2),
 
@@ -244,13 +269,53 @@ public class GameDataInitializer {
             new Habilidade(10, true, false, false, false, false,
                 "Blunt", "Investida Brutal", 6),
 
-            // Habilidades do Zumbi
             new Habilidade(1, false, false, false, false, false,
                 "Slash", "Mordida", 0),
 
             new Habilidade(3, false, false, false, false, false,
-                "Slash", "Arranhão", 0)
+                "Slash", "Arranhão", 0),
 
+            new Habilidade(5, false, false, false, false, false,
+                "Slash", "Surpresa", 0),
+
+            new Habilidade(2, false, false, false, true, false,
+                "Slash", "Sangria", 0),
+
+            new Habilidade(3, false, false, false, false, false,
+                "Slash", "Mastigar", 0),
+
+            new Habilidade(3, false, false, false, false, true,
+                "Slash", "Lamento", 0),
+
+            new Habilidade(1, true, false, false, false, false,
+                "Slash", "Mortalha", 0),
+
+            new Habilidade(5, false, true, false, false, false,
+                "Slash", "Cinzas de guerra", 0),
+
+            new Habilidade(7, false, false, true, false, false,
+                "Slash", "Penumbra", 0),
+
+            new Habilidade(4, false, true, false, false, false,
+                "Slash", "Estilhaços do Sol", 0),
+
+            new Habilidade(5, false, false, false, false, true,
+                "Slash", "Irradiar", 0),
+
+            new Habilidade(3, false, false, false, false, false,
+                "Slash", "Fio da morte", 0),
+
+            new Habilidade(4, true, false, false, false, false,
+                "Slash", "Mau olhado", 0),
+
+            new Habilidade(3, false, false, true, false, false,
+                "Slash", "Olhar da ruína", 0),
+
+            new Habilidade(8, false, true, false, false, false,
+                "Slash", "Entropia Pura", 0),
+
+            new Habilidade(2, false, false, false, true, false,
+                "Slash", "Grito do Abismo", 0)
         );
 
         inicializarHabilidades(habilidades);
@@ -267,7 +332,7 @@ public class GameDataInitializer {
 
                 System.out.println(
                     habilidade.getIdSkill() + " - " +
-                        habilidade.getNomeSkill()
+                    habilidade.getNomeSkill()
                 );
             }
         }
