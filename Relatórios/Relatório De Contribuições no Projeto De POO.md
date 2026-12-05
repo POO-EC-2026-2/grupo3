@@ -6,8 +6,8 @@ Cargo: Líder de Equipe
 
 ## Introdução ao Projeto
 
-    O projeto desenvolvido pela equipe tem como objetivo criar um jogo completo na linguagem de programação Java, a fim de colocar em prática os conhecimentos adquiridos na disciplina de Programação Orientada a Objetos (POO). Com temática medieval e perspectiva visual *top-down* 3/4, a narrativa acompanha um cavaleiro que deve explorar uma masmorra para derrotar o chefe final na última sala.  
-   A estrutura do jogo conta com 11 cenários divididos em 4 andares distintos: o primeiro andar representa o mundo exterior; o segundo é a Cripta dos Mortos-Vivos, composta por 3 salas; o terceiro corresponde às Profundezas, com 4 salas; e, por fim, o quarto andar é a Caverna do Dragão, que possui 2 salas. Para tornar a progressão dinâmica, o sistema também implementa batalhas interativas por turnos.  
+  O projeto desenvolvido pela equipe tem como objetivo criar um jogo completo na linguagem de programação Java, a fim de colocar em prática os conhecimentos adquiridos na disciplina de Programação Orientada a Objetos (POO). Com temática medieval e perspectiva visual *top-down* 3/4, a narrativa acompanha um cavaleiro que deve explorar uma masmorra para derrotar o chefe final na última sala.  
+  A estrutura do jogo conta com 11 cenários divididos em 4 andares distintos: o primeiro andar representa o mundo exterior; o segundo é a Cripta dos Mortos-Vivos, composta por 3 salas; o terceiro corresponde às Profundezas, com 4 salas; e, por fim, o quarto andar é a Caverna do Dragão, que possui 2 salas. Para tornar a progressão dinâmica, o sistema também implementa batalhas interativas por turnos.  
   
 
 ## Contribuições Pessoais no Desenvolvimento do Projeto
@@ -22,6 +22,6 @@ Cargo: Líder de Equipe
 
 ## Futuras Impementações
 
-   Para a entrega final do projeto, estão previstas a adição de novos inimigos, o balanceamento das batalhas e a expansão do conteúdo jogável nas salas finais.
+  Para a entrega final do projeto, estão previstas a adição de novos inimigos, o balanceamento das batalhas e a expansão do conteúdo jogável nas salas finais.
      
   
