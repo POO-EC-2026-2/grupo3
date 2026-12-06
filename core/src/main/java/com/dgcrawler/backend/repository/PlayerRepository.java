@@ -22,6 +22,7 @@ public class PlayerRepository {
 
     public PlayerRepository(Database database) throws SQLException {
         this.database = database;
+
         this.loadedPlayers = new ArrayList<>();
         this.loadedPlayer = null;
 

@@ -283,7 +283,7 @@
  <objectgroup id="5" name="Transições" visible="0">
   <object id="13" x="278" y="595" width="84" height="45">
    <properties>
-    <property name="voltar" value="Dragoncave1"/>
+    <property name="transicao" value="Dragoncave1"/>
    </properties>
   </object>
  </objectgroup>

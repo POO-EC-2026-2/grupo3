@@ -8,15 +8,16 @@ import com.dgcrawler.backend.repository.MonstroRepository;
 import com.dgcrawler.model.MonstroModel;
 import com.badlogic.gdx.maps.objects.PointMapObject;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import com.dgcrawler.model.MonstroEstado;
 import com.dgcrawler.model.MonstroAnimacaoTipo;
 import com.badlogic.gdx.maps.objects.PolylineMapObject;
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.dgcrawler.model.PlayerModel;
 import com.dgcrawler.model.MonstroDirecao;
+import com.dgcrawler.view.render.MapRenderer;
 
 public class MonstroController {
 
@@ -27,17 +28,45 @@ public class MonstroController {
     private static final float RAIO_PERCEPCAO = 120f;
     private static final float VELOCIDADE_PERSEGUICAO = 90f;
     private static final float RAIO_COMBATE = 42f;
-    private MonstroModel inimigoEmCombate;
+    private static final float RAIO_RECRUTAMENTO = 120f;
+    private final List<MonstroModel> inimigosEmCombate;
+    private final MonstroRepository monstroRepository;
 
     public MonstroController(
         MapObjects objetosSpawn,
         MapObjects objetosPathing,
         MonstroRepository monstroRepository
     ) {
-        inimigos = new ArrayList<>();
+        if (monstroRepository == null) {
+            throw new IllegalArgumentException(
+                "O repositório de monstros não pode ser nulo."
+            );
+        }
+
+        this.inimigos = new ArrayList<>();
+        this.inimigosEmCombate = new ArrayList<>();
+        this.monstroRepository = monstroRepository;
+
+        carregarMapa(objetosSpawn, objetosPathing);
+    }
+
+    /**
+     * Carrega os inimigos e suas rotas da sala atualmente aberta.
+     * Deve ser chamado sempre que o MapRenderer trocar de mapa.
+     */
+    public void carregarMapa(
+        MapObjects objetosSpawn,
+        MapObjects objetosPathing
+    ) {
+        inimigos.clear();
+        inimigosEmCombate.clear();
 
         carregarInimigos(objetosSpawn, monstroRepository);
         associarRotas(objetosPathing);
+
+        System.out.println(
+            "[MONSTROS] Sala carregada. Inimigos: " + inimigos.size()
+        );
     }
 
 
@@ -210,8 +239,11 @@ public class MonstroController {
             float x = posicao.x;
             float y = posicao.y;
 
+            Monstro monstroInstancia =
+                monstroEncontrado.criarInstanciaParaSpawn();
+
             MonstroModel inimigo = new MonstroModel(
-                monstroEncontrado,
+                monstroInstancia,
                 spawnId,
                 x,
                 y
@@ -230,29 +262,65 @@ public class MonstroController {
         }
     }
 
+    public List<MonstroModel> getInimigosEmCombate() {
+        return new ArrayList<>(inimigosEmCombate);
+    }
+
     public MonstroModel getInimigoEmCombate() {
-        return inimigoEmCombate;
+
+        if (inimigosEmCombate.isEmpty()) {
+            return null;
+        }
+
+        return inimigosEmCombate.get(0);
+    }
+
+    public void liberarInimigosEmCombate() {
+
+        for (MonstroModel inimigo : inimigosEmCombate) {
+
+            if (inimigo == null || inimigo.getMonstro().getHp() <= 0) {
+                continue;
+            }
+
+            inimigo.setEstado(MonstroEstado.PARADO);
+
+            inimigo.setAnimacaoAtual(
+                MonstroAnimacaoTipo.IDLE
+            );
+        }
+
+        inimigosEmCombate.clear();
     }
 
     public boolean update(
         float delta,
         PlayerModel jogador,
-        TiledMapTileLayer camadaColisoes
+        MapRenderer mapRenderer
     ) {
-
-        if (delta <= 0 || jogador == null || camadaColisoes == null) {
+        if (delta <= 0 || jogador == null || mapRenderer == null) {
             return false;
         }
 
+        inimigosEmCombate.clear();
+
+        // 1. ATUALIZA A MOVIMENTAÇÃO DOS MONSTROS.
         for (MonstroModel inimigo : inimigos) {
 
-            if (inimigo == null || !inimigo.possuiRota()) {
+            if (inimigo == null) {
                 continue;
             }
 
-            if (inimigo.getEstado() == MonstroEstado.DORMINDO ||
-                inimigo.getEstado() == MonstroEstado.EM_COMBATE ||
-                inimigo.getEstado() == MonstroEstado.DERROTADO) {
+            if (inimigo.getMonstro().getHp() <= 0) {
+                inimigo.setEstado(MonstroEstado.DERROTADO);
+                continue;
+            }
+
+            MonstroEstado estado = inimigo.getEstado();
+
+            if (estado == MonstroEstado.DORMINDO
+                || estado == MonstroEstado.EM_COMBATE
+                || estado == MonstroEstado.DERROTADO) {
                 continue;
             }
 
@@ -264,12 +332,7 @@ public class MonstroController {
             );
 
             if (distancia <= RAIO_COMBATE) {
-                inimigoEmCombate = inimigo;
-
-                inimigo.setEstado(MonstroEstado.EM_COMBATE);
-                inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.IDLE);
-
-                return true;
+                continue;
             }
 
             if (distancia <= RAIO_PERCEPCAO) {
@@ -280,31 +343,154 @@ public class MonstroController {
                     inimigo,
                     jogador,
                     delta,
-                    camadaColisoes
+                    mapRenderer
                 );
 
-            } else {
+                continue;
+            }
 
-                if (inimigo.getEstado() == MonstroEstado.PERSEGUINDO) {
+            if (estado == MonstroEstado.PERSEGUINDO) {
+
+                if (inimigo.possuiRota()) {
+
                     retornarParaRota(inimigo);
+
+                } else {
+
+                    inimigo.setEstado(MonstroEstado.PARADO);
+
+                    inimigo.setAnimacaoAtual(
+                        MonstroAnimacaoTipo.IDLE
+                    );
+
+                    continue;
                 }
+            }
+
+            if (inimigo.possuiRota()) {
 
                 atualizarPatrulha(
                     inimigo,
                     delta,
-                    camadaColisoes
+                    mapRenderer
+                );
+
+            } else {
+
+                inimigo.setEstado(MonstroEstado.PARADO);
+
+                inimigo.setAnimacaoAtual(
+                    MonstroAnimacaoTipo.IDLE
                 );
             }
         }
 
-        return false;
+        // 2. VERIFICA SE ALGUM INIMIGO CONSEGUIU INICIAR O COMBATE.
+        boolean existeIniciador = false;
+
+        for (MonstroModel inimigo : inimigos) {
+
+            if (inimigo == null
+                || inimigo.getMonstro().getHp() <= 0) {
+                continue;
+            }
+
+            MonstroEstado estado = inimigo.getEstado();
+
+            if (estado == MonstroEstado.DORMINDO
+                || estado == MonstroEstado.EM_COMBATE
+                || estado == MonstroEstado.DERROTADO) {
+                continue;
+            }
+
+            float distancia = Vector2.dst(
+                inimigo.getX(),
+                inimigo.getY(),
+                jogador.getX(),
+                jogador.getY()
+            );
+
+            if (distancia <= RAIO_COMBATE) {
+                existeIniciador = true;
+                break;
+            }
+        }
+
+        // Ninguém chegou perto o suficiente.
+        if (!existeIniciador) {
+            return false;
+        }
+
+        // 3. RECRUTA OS INIMIGOS PRÓXIMOS.
+        List<MonstroModel> candidatos = new ArrayList<>();
+
+        for (MonstroModel inimigo : inimigos) {
+
+            if (inimigo == null
+                || inimigo.getMonstro().getHp() <= 0) {
+                continue;
+            }
+
+            MonstroEstado estado = inimigo.getEstado();
+
+            if (estado == MonstroEstado.DORMINDO
+                || estado == MonstroEstado.EM_COMBATE
+                || estado == MonstroEstado.DERROTADO) {
+                continue;
+            }
+
+            float distancia = Vector2.dst(
+                inimigo.getX(),
+                inimigo.getY(),
+                jogador.getX(),
+                jogador.getY()
+            );
+
+            if (distancia <= RAIO_RECRUTAMENTO) {
+                candidatos.add(inimigo);
+            }
+        }
+
+        // Ordena do inimigo mais próximo ao mais distante.
+        candidatos.sort((a, b) -> Float.compare(
+            Vector2.dst(
+                a.getX(),
+                a.getY(),
+                jogador.getX(),
+                jogador.getY()
+            ),
+            Vector2.dst(
+                b.getX(),
+                b.getY(),
+                jogador.getX(),
+                jogador.getY()
+            )
+        ));
+
+        // Adiciona no máximo dois inimigos ao combate.
+        int quantidade = Math.min(3, candidatos.size());
+
+        for (int i = 0; i < quantidade; i++) {
+
+            MonstroModel inimigo = candidatos.get(i);
+
+            inimigo.setEstado(MonstroEstado.EM_COMBATE);
+
+            inimigo.setAnimacaoAtual(
+                MonstroAnimacaoTipo.IDLE
+            );
+
+            inimigosEmCombate.add(inimigo);
+        }
+
+        return !inimigosEmCombate.isEmpty();
     }
 
     private void atualizarPerseguicao(
         MonstroModel inimigo,
         PlayerModel jogador,
         float delta,
-        TiledMapTileLayer camadaColisoes
+        MapRenderer mapRenderer
     ) {
 
         float diferencaX = jogador.getX() - inimigo.getX();
@@ -326,13 +512,13 @@ public class MonstroController {
 
         float novaX = inimigo.getX() + movimento.x;
 
-        if (podeMover(novaX, inimigo.getY(), camadaColisoes)) {
+        if (podeMover(novaX, inimigo.getY(), mapRenderer)) {
             inimigo.setPosition(novaX, inimigo.getY());
         }
 
         float novaY = inimigo.getY() + movimento.y;
 
-        if (podeMover(inimigo.getX(), novaY, camadaColisoes)) {
+        if (podeMover(inimigo.getX(), novaY, mapRenderer)) {
             inimigo.setPosition(inimigo.getX(), novaY);
         }
 
@@ -377,7 +563,7 @@ public class MonstroController {
     private void atualizarPatrulha(
         MonstroModel inimigo,
         float delta,
-        TiledMapTileLayer camadaColisoes
+        MapRenderer mapRenderer
     ) {
 
         List<Vector2> rota = inimigo.getPontosRota();
@@ -395,7 +581,6 @@ public class MonstroController {
 
         float distancia = (float) Math.sqrt(dx * dx + dy * dy);
 
-        // O inimigo chegou ao ponto atual.
         if (distancia <= DISTANCIA_PONTO) {
 
             inimigo.setPosition(destino.x, destino.y);
@@ -414,14 +599,12 @@ public class MonstroController {
             return;
         }
 
-        // Normaliza a direção para manter velocidade constante.
         float movimentoX = (dx / distancia) *
             VELOCIDADE_PATRULHA * delta;
 
         float movimentoY = (dy / distancia) *
             VELOCIDADE_PATRULHA * delta;
 
-        // Evita ultrapassar o ponto de destino.
         float distanciaMovimento =
             VELOCIDADE_PATRULHA * delta;
 
@@ -438,13 +621,13 @@ public class MonstroController {
 
         float novaX = inimigo.getX() + movimentoX;
 
-        if (podeMover(novaX, inimigo.getY(), camadaColisoes)) {
+        if (podeMover(novaX, inimigo.getY(), mapRenderer)) {
             inimigo.setPosition(novaX, inimigo.getY());
         }
 
         float novaY = inimigo.getY() + movimentoY;
 
-        if (podeMover(inimigo.getX(), novaY, camadaColisoes)) {
+        if (podeMover(inimigo.getX(), novaY, mapRenderer)) {
             inimigo.setPosition(inimigo.getX(), novaY);
         }
 
@@ -507,45 +690,18 @@ public class MonstroController {
     private boolean podeMover(
         float x,
         float y,
-        TiledMapTileLayer camadaColisoes
+        MapRenderer mapRenderer
     ) {
-
-        float esquerda = x - RAIO_COLISAO;
-        float direita = x + RAIO_COLISAO;
-
-        float baixo = y - RAIO_COLISAO;
-        float cima = y + RAIO_COLISAO;
-
-        return temColisao(esquerda, baixo, camadaColisoes)
-            && temColisao(esquerda, cima, camadaColisoes)
-            && temColisao(direita, baixo, camadaColisoes)
-            && temColisao(direita, cima, camadaColisoes);
-    }
-
-    private boolean temColisao(
-        float x,
-        float y,
-        TiledMapTileLayer camadaColisoes
-    ) {
-
-        int coluna = (int) Math.floor(
-            x / camadaColisoes.getTileWidth()
+        Rectangle hitbox = new Rectangle(
+            x - RAIO_COLISAO,
+            y - RAIO_COLISAO,
+            RAIO_COLISAO * 2f,
+            RAIO_COLISAO * 2f
         );
 
-        int linha = (int) Math.floor(
-            y / camadaColisoes.getTileHeight()
-        );
-
-        if (coluna < 0 || linha < 0 ||
-            coluna >= camadaColisoes.getWidth() ||
-            linha >= camadaColisoes.getHeight()) {
-
-            return false;
-        }
-
-        return camadaColisoes.getCell(coluna, linha) == null;
+        // Inimigos e jogador consultam os mesmos retângulos da camada Colisões.
+        return !mapRenderer.verificarColisao(hitbox);
     }
-
 
     private String resolverNomeMonstro(String tipo) {
 

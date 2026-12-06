@@ -22,6 +22,7 @@ public class MonstroRepository {
 
     public MonstroRepository(Database database) throws SQLException {
         this.database = database;
+
         this.loadedMonstros = new ArrayList<>();
         this.loadedMonstro = null;
 

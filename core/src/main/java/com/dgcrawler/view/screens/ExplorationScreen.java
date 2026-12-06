@@ -6,7 +6,6 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
@@ -43,8 +42,6 @@ public class ExplorationScreen extends ScreenAdapter {
     private PlayerModel player;
     private PlayerController playerController;
     private Player jogadorCombate;
-    private float larguraMapa;
-    private float alturaMapa;
     private final DGCrawlerGame game;
     private PauseMenuOverlay pauseMenu;
     private CombatInterface combatInterface;
@@ -67,7 +64,11 @@ public class ExplorationScreen extends ScreenAdapter {
         monstroRenderer = new MonstroRenderer();
 
         player = new PlayerModel();
-        player.setPosition(mapRenderer.getEntradaX(), mapRenderer.getEntradaY());
+
+        player.setPosition(
+            mapRenderer.getEntradaX(),
+            mapRenderer.getEntradaY()
+        );
 
         playerController = new PlayerController(
             player,
@@ -125,9 +126,6 @@ public class ExplorationScreen extends ScreenAdapter {
 
         batch = new SpriteBatch();
 
-        larguraMapa = mapRenderer.getLarguraMapa();
-        alturaMapa = mapRenderer.getAlturaMapa();
-
         camera = new OrthographicCamera();
         viewport = new FitViewport(400, 300, camera);
         viewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
@@ -136,8 +134,7 @@ public class ExplorationScreen extends ScreenAdapter {
             player,
             playerController,
             camera,
-            larguraMapa,
-            alturaMapa
+            mapRenderer
         );
 
         pauseMenu = new PauseMenuOverlay(
@@ -225,6 +222,81 @@ public class ExplorationScreen extends ScreenAdapter {
 
     }
 
+    private void executarTurnoInimigosComFlash() {
+
+        if (!combatController.isCombateAtivo()) {
+            tratarEncerramentoCombate();
+            return;
+        }
+
+        int hpJogadorAntes = jogadorCombate.getHp();
+
+        List<MonstroModel> inimigos =
+            new ArrayList<>(combatController.getInimigos());
+
+        int[] hpInimigosAntes = new int[inimigos.size()];
+
+        for (int i = 0; i < inimigos.size(); i++) {
+            hpInimigosAntes[i] =
+                inimigos.get(i).getMonstro().getHp();
+        }
+
+        combatController.executarTurnoInimigos();
+
+        if (jogadorCombate.getHp() < hpJogadorAntes) {
+            playerRenderer.registrarDanoRecebido();
+        }
+
+        if (combatController.ultimoTurnoInimigoAcertou()) {
+            playerRenderer.registrarAtaqueRecebido();
+
+        } else if (combatController.ultimoTurnoInimigoErrou()) {
+            playerRenderer.registrarMiss();
+        }
+
+        if (combatController.jogadorRecebeuStunNoUltimoTurno()) {
+            playerRenderer.registrarStatusStun();
+        }
+
+        if (combatController.jogadorRecebeuPoisonNoUltimoTurno()) {
+            playerRenderer.registrarStatusPoison();
+        }
+
+        if (combatController.jogadorRecebeuBurnNoUltimoTurno()) {
+            playerRenderer.registrarStatusBurn();
+        }
+
+        for (int i = 0; i < inimigos.size(); i++) {
+
+            MonstroModel inimigo = inimigos.get(i);
+
+            if (inimigo.getMonstro().getHp() < hpInimigosAntes[i]) {
+                monstroRenderer.registrarDanoRecebido(inimigo);
+            }
+        }
+
+        tratarEncerramentoCombate();
+    }
+
+    private void tratarEncerramentoCombate() {
+
+        if (combatController.isCombateAtivo()
+            || jogadorCombate == null) {
+            return;
+        }
+
+        if (jogadorCombate.getHp() <= 0) {
+            game.setScreen(new DeathScreen(game));
+            return;
+        }
+
+        explorationController.encerrarCombate();
+
+        monstroRenderer.setAlvoSelecionado(null);
+
+        habilidadeSelecionada = null;
+    }
+
     private void selecionarArmaInventario(int arma) {
 
         if (jogadorCombate.getArma() == arma) {
@@ -240,7 +312,7 @@ public class ExplorationScreen extends ScreenAdapter {
             combatInterface.fecharPainelInventario();
 
             if (combatController.isCombateAtivo()) {
-                combatController.executarTurnoInimigos();
+                executarTurnoInimigosComFlash();
             }
 
         } else {
@@ -261,7 +333,7 @@ public class ExplorationScreen extends ScreenAdapter {
             combatInterface.fecharPainelInventario();
 
             if (combatController.isCombateAtivo()) {
-                combatController.executarTurnoInimigos();
+                executarTurnoInimigosComFlash();
             }
 
         } else {
@@ -288,7 +360,7 @@ public class ExplorationScreen extends ScreenAdapter {
             combatInterface.fecharPainelInventario();
 
             if (combatController.isCombateAtivo()) {
-                combatController.executarTurnoInimigos();
+                executarTurnoInimigosComFlash();
             }
 
         } else {
@@ -311,6 +383,10 @@ public class ExplorationScreen extends ScreenAdapter {
     }
 
     private void atualizarPainelInventario() {
+
+        if (jogadorCombate == null) {
+            return;
+        }
 
         combatInterface.atualizarInventario(
             jogadorCombate.getArma(),
@@ -384,37 +460,95 @@ public class ExplorationScreen extends ScreenAdapter {
     }
 
     private void executarAtaque(MonstroModel alvo) {
+
         if (!combatController.isCombateAtivo()) {
             return;
         }
 
         int dano = combatController.atacar(alvo);
 
-        monstroRenderer.setAlvoSelecionado(null);
-
-        if (combatController.isCombateAtivo()) {
-            combatController.executarTurnoInimigos();
+        if (dano < 0) {
+            monstroRenderer.setAlvoSelecionado(null);
+            combatInterface.setAlvoSelecionado(-1);
+            return;
         }
 
+        if (dano > 0) {
+
+            monstroRenderer.registrarAtaqueJogador(
+                alvo,
+                jogadorCombate.getArma()
+            );
+
+        } else if (dano == 0) {
+
+            monstroRenderer.registrarMiss(alvo);
+        }
+
+        monstroRenderer.setAlvoSelecionado(null);
+
+        executarTurnoInimigosComFlash();
     }
 
     private void executarHabilidade(MonstroModel alvo) {
+
         if (!combatController.isCombateAtivo()
             || habilidadeSelecionada == null) {
             return;
         }
 
         Habilidade habilidade = habilidadeSelecionada;
-
         habilidadeSelecionada = null;
 
-        combatController.usarHabilidade(habilidade, alvo);
+        int hpAntes = alvo.getMonstro().getHp();
+
+        int stunAntes = alvo.getMonstro().getTurnosStun();
+        int poisonAntes = alvo.getMonstro().getTurnosPoison();
+        int burnAntes = alvo.getMonstro().getTurnosBurn();
+
+        int dano = combatController.usarHabilidade(
+            habilidade,
+            alvo
+        );
+
+        if (dano < 0) {
+            monstroRenderer.setAlvoSelecionado(null);
+            combatInterface.setAlvoSelecionado(-1);
+            return;
+        }
+
+        boolean acertou =
+            dano > 0
+                || alvo.getMonstro().getTurnosStun() > stunAntes
+                || alvo.getMonstro().getTurnosPoison() > poisonAntes
+                || alvo.getMonstro().getTurnosBurn() > burnAntes;
+
+        if (alvo.getMonstro().getHp() < hpAntes) {
+            monstroRenderer.registrarDanoRecebido(alvo);
+        }
+
+        if (acertou) {
+
+            if (habilidade.isStun()) {
+                monstroRenderer.registrarStatusStun(alvo);
+            }
+
+            if (habilidade.isPosion()) {
+                monstroRenderer.registrarStatusPoison(alvo);
+            }
+
+            if (habilidade.isBurn()) {
+                monstroRenderer.registrarStatusBurn(alvo);
+            }
+
+        } else if (dano == 0) {
+
+            monstroRenderer.registrarMiss(alvo);
+        }
 
         monstroRenderer.setAlvoSelecionado(null);
 
-        if (combatController.isCombateAtivo()) {
-            combatController.executarTurnoInimigos();
-        }
+        executarTurnoInimigosComFlash();
     }
 
     private void setPausado(boolean pausado) {
@@ -430,9 +564,6 @@ public class ExplorationScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        larguraMapa = mapRenderer.getLarguraMapa();
-        alturaMapa = mapRenderer.getAlturaMapa();
-
         delta = Math.min(delta, 0.1f);
 
         Gdx.gl.glClearColor(0.12f, 0.12f, 0.15f, 1);
@@ -442,20 +573,21 @@ public class ExplorationScreen extends ScreenAdapter {
             combatInterface.isPainelInventarioAberto()
                 && !combatController.isCombateAtivo();
 
-         if (!inventarioExploracaoAberto) {
+        if (!inventarioExploracaoAberto) {
+
+            int mapaAntesDaAtualizacao = mapRenderer.getIndiceMapaAtual();
+
             explorationController.update(delta, viewport);
 
-            // Atualiza largura e altura novamente caso o player tenha acabado de trocar de mapa neste frame
-            larguraMapa = mapRenderer.getLarguraMapa();
-            alturaMapa = mapRenderer.getAlturaMapa();
+            int mapaDepoisDaAtualizacao = mapRenderer.getIndiceMapaAtual();
 
-            float metadeLargura = viewport.getWorldWidth() / 2f;
-            float metadeAltura = viewport.getWorldHeight() / 2f;
-            float camX = MathUtils.clamp(player.getX(), metadeLargura, Math.max(metadeLargura, larguraMapa - metadeLargura));
-            float camY = MathUtils.clamp(player.getY(), metadeAltura, Math.max(metadeAltura, alturaMapa - metadeAltura));
-
-            camera.position.set(Math.round(camX), Math.round(camY), 0);
-            camera.update();
+            // A troca de sala também precisa recarregar os spawns e as rotas.
+            if (mapaDepoisDaAtualizacao != mapaAntesDaAtualizacao) {
+                monstroController.carregarMapa(
+                    mapRenderer.getObjetosSpawn(),
+                    mapRenderer.getObjetosPathing()
+                );
+            }
 
             playerRenderer.update(
                 delta,
@@ -469,22 +601,43 @@ public class ExplorationScreen extends ScreenAdapter {
             boolean combateIniciado = monstroController.update(
                 delta,
                 player,
-                mapRenderer.getCamadaPathing()
+                mapRenderer
             );
 
             if (combateIniciado) {
-                MonstroModel inimigo = monstroController.getInimigoEmCombate();
+
+                List<MonstroModel> inimigos =
+                    monstroController.getInimigosEmCombate();
 
                 boolean iniciado = combatController.iniciarCombate(
                     jogadorCombate,
-                    inimigo
+                    inimigos
                 );
 
                 if (iniciado) {
+
                     explorationController.iniciarCombate();
+
                     combatInterface.setVisible(true);
+
+                } else {
+
+                    monstroController.liberarInimigosEmCombate();
                 }
             }
+        }
+
+        if (combatController.isCombateAtivo()) {
+
+            monstroRenderer.update(
+                delta,
+                combatController.getInimigos()
+            );
+
+        } else if (
+            explorationController.getEstado() == ExplorationState.EXPLORANDO
+                && !inventarioExploracaoAberto
+        ) {
 
             monstroRenderer.update(
                 delta,
@@ -517,7 +670,7 @@ public class ExplorationScreen extends ScreenAdapter {
 
                 combatInterface.atualizarInimigo(
                     i,
-                    "INIMIGO " + (i + 1),
+                    inimigo.getMonstro().getNomeMonstro(),
                     inimigo.getMonstro().getHp(),
                     inimigo.getMonstro().getHpMax()
                 );
@@ -548,7 +701,11 @@ public class ExplorationScreen extends ScreenAdapter {
             player
         );
 
-        playerRenderer.render(batch, player);
+        playerRenderer.render(
+            batch,
+            player,
+            jogadorCombate
+        );
 
         if (combateAtivo || inventarioAberto) {
             combatInterface.render(delta);
@@ -563,8 +720,6 @@ public class ExplorationScreen extends ScreenAdapter {
 
     @Override
     public void resize(int width, int height) {
-        viewport.update(width, height, false);
-
         viewport.update(width, height, true);
         combatInterface.resize(width, height);
         pauseMenu.resize(width, height);

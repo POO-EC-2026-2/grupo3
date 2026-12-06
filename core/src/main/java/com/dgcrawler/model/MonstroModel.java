@@ -88,7 +88,15 @@ public class MonstroModel {
             );
         }
 
+        if (this.estado == estado) {
+            return;
+        }
+
         this.estado = estado;
+
+        if (estado == MonstroEstado.DERROTADO) {
+            setAnimacaoAtual(MonstroAnimacaoTipo.DEATH);
+        }
     }
 
     public MonstroAnimacaoTipo getAnimacaoAtual() {

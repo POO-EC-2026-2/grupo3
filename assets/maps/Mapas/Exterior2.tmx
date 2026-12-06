@@ -141,12 +141,12 @@
  <objectgroup id="6" name="Transições" visible="0" locked="1">
   <object id="11" x="360.146" y="140.729" width="47.6663" height="25.7247">
    <properties>
-    <property name="avancar" value="destino: Undeadcrypt-room1"/>
+    <property name="transicao" value="destino: Undeadcrypt-room1"/>
    </properties>
   </object>
   <object id="12" x="-1.51322" y="182.343" width="34.804" height="158.131">
    <properties>
-    <property name="voltar" value="destino: Exterior1"/>
+    <property name="transicao" value="destino: Exterior1"/>
    </properties>
   </object>
  </objectgroup>

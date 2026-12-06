@@ -19,6 +19,13 @@ public class CombatController {
     private final HabilidadeRepository habilidadeRepository;
 
     private CombatModel combate;
+    private boolean ultimoTurnoInimigoAcertou;
+    private boolean ultimoTurnoInimigoErrou;
+
+    private boolean jogadorRecebeuStunNoUltimoTurno;
+    private boolean jogadorRecebeuPoisonNoUltimoTurno;
+    private boolean jogadorRecebeuBurnNoUltimoTurno;
+
 
     public CombatController(
         HabilidadeRepository habilidadeRepository
@@ -204,6 +211,26 @@ public class CombatController {
         return combate != null && combate.isCombateAtivo();
     }
 
+    public boolean ultimoTurnoInimigoAcertou() {
+        return ultimoTurnoInimigoAcertou;
+    }
+
+    public boolean ultimoTurnoInimigoErrou() {
+        return ultimoTurnoInimigoErrou;
+    }
+
+    public boolean jogadorRecebeuStunNoUltimoTurno() {
+        return jogadorRecebeuStunNoUltimoTurno;
+    }
+
+    public boolean jogadorRecebeuPoisonNoUltimoTurno() {
+        return jogadorRecebeuPoisonNoUltimoTurno;
+    }
+
+    public boolean jogadorRecebeuBurnNoUltimoTurno() {
+        return jogadorRecebeuBurnNoUltimoTurno;
+    }
+
     public int atacar(MonstroModel alvo) {
 
         if (!podeExecutarAcao(alvo)) {
@@ -303,6 +330,13 @@ public class CombatController {
             return;
         }
 
+        ultimoTurnoInimigoAcertou = false;
+        ultimoTurnoInimigoErrou = false;
+
+        jogadorRecebeuStunNoUltimoTurno = false;
+        jogadorRecebeuPoisonNoUltimoTurno = false;
+        jogadorRecebeuBurnNoUltimoTurno = false;
+
         Player jogador = combate.getJogador();
 
         for (MonstroModel inimigo : combate.getInimigos()) {
@@ -333,7 +367,37 @@ public class CombatController {
                 getHabilidadesInimigo(inimigo);
 
             if (!habilidades.isEmpty()) {
-                monstro.atacar(jogador, habilidades);
+
+                int stunAntes = jogador.getTurnosStun();
+                int poisonAntes = jogador.getTurnosPoison();
+                int burnAntes = jogador.getTurnosBurn();
+
+                int dano = monstro.atacar(jogador, habilidades);
+
+                boolean aplicouStatus =
+                    jogador.getTurnosStun() > stunAntes
+                        || jogador.getTurnosPoison() > poisonAntes
+                        || jogador.getTurnosBurn() > burnAntes;
+
+                boolean acertou = dano > 0 || aplicouStatus;
+
+                if (acertou) {
+                    ultimoTurnoInimigoAcertou = true;
+                } else {
+                    ultimoTurnoInimigoErrou = true;
+                }
+
+                if (jogador.getTurnosStun() > stunAntes) {
+                    jogadorRecebeuStunNoUltimoTurno = true;
+                }
+
+                if (jogador.getTurnosPoison() > poisonAntes) {
+                    jogadorRecebeuPoisonNoUltimoTurno = true;
+                }
+
+                if (jogador.getTurnosBurn() > burnAntes) {
+                    jogadorRecebeuBurnNoUltimoTurno = true;
+                }
             }
         }
 

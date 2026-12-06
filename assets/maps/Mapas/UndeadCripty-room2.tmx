@@ -176,15 +176,15 @@
    </properties>
   </object>
  </objectgroup>
- <objectgroup id="5" name="Transições" visible="0" locked="1">
+ <objectgroup id="5" name="Transição" visible="0" locked="1">
   <object id="9" x="917.01" y="205.192" width="49.0282" height="105.32">
    <properties>
-    <property name="avancar" value="TheDepths-room1"/>
+    <property name="transicao" value="TheDepths-room1"/>
    </properties>
   </object>
   <object id="10" x="-0.90793" y="228.798" width="39.9489" height="127.11">
    <properties>
-    <property name="voltar" value="UndeadCrypt-HALL1"/>
+    <property name="transicao" value="UndeadCrypt-HALL1"/>
    </properties>
   </object>
  </objectgroup>

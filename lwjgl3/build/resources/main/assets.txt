@@ -19,6 +19,7 @@ combate/burn.png
 combate/poison.png
 combate/stun.png
 data/rpg.db
+enemies/esqueleto/Skeleton_1-NoOutline.png
 enemies/zombie/Gif/Zombie_Small_Down_First-Attack.gif
 enemies/zombie/Gif/Zombie_Small_Down_Idle.gif
 enemies/zombie/Gif/Zombie_Small_Down_Second-Attack.gif

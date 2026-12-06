@@ -249,12 +249,12 @@
  <objectgroup id="5" name="Transições" visible="0" locked="1">
   <object id="15" x="939" y="201" width="40" height="108">
    <properties>
-    <property name="avancar" value="theDepths3"/>
+    <property name="transicao" value="theDepths3"/>
    </properties>
   </object>
   <object id="16" x="0" y="195" width="37" height="110">
    <properties>
-    <property name="voltar" value="TheDephts1"/>
+    <property name="transicao" value="TheDephts1"/>
    </properties>
   </object>
  </objectgroup>

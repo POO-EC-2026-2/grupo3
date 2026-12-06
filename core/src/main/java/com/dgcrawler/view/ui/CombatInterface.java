@@ -84,6 +84,7 @@ public class CombatInterface {
     private final Runnable onAttack;
     private final Runnable onSkill;
     private final Runnable onInventory;
+    private final boolean[] inimigosVivos = new boolean[3];
 
     public CombatInterface(
         Runnable onAttack,
