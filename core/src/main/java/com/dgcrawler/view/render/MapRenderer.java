@@ -73,10 +73,10 @@ public class MapRenderer {
     341f, 283f, 169f, 218f, 294f, 150f, 251f, 330f, 336f, 568f, 570f
     };
     public static final float[] VOLTA_X = {
-    726f, 382f, 894f, 872f, 868f, 884f, 897f, 719f, 549f, 498f, 0f
+    726f, 380f, 894f, 872f, 868f, 884f, 897f, 719f, 549f, 498f, 0f
     };
     public static final float[] VOLTA_Y = {
-    236f, 187f, 375f, 221f, 254f, 372f, 252f, 329f, 181f, 189f, 0f
+    236f, 212f, 375f, 221f, 254f, 372f, 252f, 329f, 181f, 189f, 0f
     };
 
 
