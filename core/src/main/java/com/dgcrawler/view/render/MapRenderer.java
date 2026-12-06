@@ -1,5 +1,7 @@
 package com.dgcrawler.view.render;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
@@ -29,6 +31,23 @@ public class MapRenderer {
         "maps/Mapas/DragonBossArena.tmx"
     };
 
+    // Opcional: defina uma música por índice de mapa ou deixe null para parar fora da área definida.
+    private static final String[] MUSICAS_MAPAS = {
+        "musicas/exterior.mp3",
+        "musicas/exterior.mp3",
+        "musicas/crypt.mp3",
+        "musicas/crypt.mp3",
+        "musicas/crypt.mp3",
+        "musicas/depths.mp3",
+        "musicas/depths.mp3",
+        "musicas/depths.mp3",
+        "musicas/boss.mp3",
+        "musicas/dragon_cave.mp3",
+        "musicas/boss.mp3"
+    };
+
+    private static final String MUSICA_PADRAO = null;
+
     private static final String[] IDS_MAPAS = {
         "exterior1",
         "exterior2",
@@ -57,28 +76,83 @@ public class MapRenderer {
     private Array<RectangleMapObject> transicoes = new Array<>();
     private MapLayer camadaPathing;
 
+    private Music musicaAtual;
+    private String caminhoMusicaAtual;
+    private float volumeMusica = 0.5f;
+
     private float larguraMapa;
     private float alturaMapa;
     private int mapaAtual = 0;
 
     public MapRenderer() {
         carregarMapa(Mapas[0]);
+        tocarMusicaDoMapa(0);
     }
 
-
     public static final float[] ENTRADA_X = {
-    127f, 65f, 153f, 83f, 84f, 184f, 70f, 76f, 72f, 499f, 320f
+        127f, 65f, 153f, 83f, 84f, 184f, 70f, 76f, 72f, 499f, 320f
     };
     public static final float[] ENTRADA_Y = {
-    341f, 283f, 169f, 218f, 294f, 150f, 251f, 330f, 336f, 568f, 570f
+        341f, 283f, 169f, 218f, 294f, 150f, 251f, 330f, 336f, 568f, 570f
     };
     public static final float[] VOLTA_X = {
-    726f, 382f, 894f, 872f, 868f, 884f, 897f, 719f, 549f, 498f, 0f
+        726f, 382f, 894f, 872f, 868f, 884f, 897f, 719f, 549f, 498f, 0f
     };
     public static final float[] VOLTA_Y = {
-    236f, 187f, 375f, 221f, 254f, 372f, 252f, 329f, 181f, 189f, 0f
+        236f, 187f, 375f, 221f, 254f, 372f, 252f, 329f, 181f, 189f, 0f
     };
 
+    private void tocarMusicaDoMapa(int indiceMapa) {
+        String caminhoDesejado = MUSICA_PADRAO;
+
+        if (indiceMapa >= 0 && indiceMapa < MUSICAS_MAPAS.length && MUSICAS_MAPAS[indiceMapa] != null) {
+            caminhoDesejado = MUSICAS_MAPAS[indiceMapa];
+        }
+
+        // Se o mapa não tiver música própria (fora da área Crypt), para a música atual.
+        if (caminhoDesejado == null || caminhoDesejado.isBlank()) {
+            pararMusica();
+            return;
+        }
+
+        // Se o próximo mapa já usa exatamente a mesma música, não precisa reiniciar.
+        if (caminhoDesejado.equals(caminhoMusicaAtual) && musicaAtual != null) {
+            if (!musicaAtual.isPlaying()) {
+                musicaAtual.play();
+            }
+            return;
+        }
+
+        if (!Gdx.files.internal(caminhoDesejado).exists()) {
+            System.out.println("[AUDIO] Música não encontrada: " + caminhoDesejado);
+            pararMusica();
+            return;
+        }
+
+        pararMusica();
+
+        musicaAtual = Gdx.audio.newMusic(Gdx.files.internal(caminhoDesejado));
+        musicaAtual.setLooping(true);
+        musicaAtual.setVolume(volumeMusica);
+        musicaAtual.play();
+        caminhoMusicaAtual = caminhoDesejado;
+    }
+
+    public void pararMusica() {
+        if (musicaAtual != null) {
+            musicaAtual.stop();
+            musicaAtual.dispose();
+            musicaAtual = null;
+            caminhoMusicaAtual = null;
+        }
+    }
+
+    public void setVolumeMusica(float volume) {
+        this.volumeMusica = Math.max(0f, Math.min(1f, volume));
+        if (musicaAtual != null) {
+            musicaAtual.setVolume(this.volumeMusica);
+        }
+    }
 
     private void carregarMapa(String caminhoMapa) {
 
@@ -111,7 +185,6 @@ public class MapRenderer {
         camadaPathing = mapa.getLayers().get(NOME_CAMADA_PATHING);
         camadaSpawnInimigos = mapa.getLayers().get(NOME_CAMADA_SPAWN);
 
-        // Alguns mapas usam "Transições" e outros usam "Transição".
         MapLayer camadaTransicoes =
             mapa.getLayers().get(NOME_CAMADA_TRANSICOES);
 
@@ -140,7 +213,6 @@ public class MapRenderer {
             );
         }
 
-        // Atualiza as dimensões do mapa atual.
         int larguraEmTiles =
             mapa.getProperties().get("width", Integer.class);
 
@@ -194,10 +266,6 @@ public class MapRenderer {
         return -1;
     }
 
-    /**
-     * Converte o texto configurado no Tiled para o índice do mapa.
-     * Aceita tanto "destino: exterior2" quanto os nomes antigos sem prefixo.
-     */
     private int localizarMapaDestino(String valorPropriedade) {
 
         if (valorPropriedade == null || valorPropriedade.isBlank()) {
@@ -221,32 +289,30 @@ public class MapRenderer {
 
         String identificador = normalizarIdentificador(destino);
 
-        // Primeiro procura os identificadores oficiais dos mapas.
         for (int i = 0; i < IDS_MAPAS.length; i++) {
             if (normalizarIdentificador(IDS_MAPAS[i]).equals(identificador)) {
                 return i;
             }
         }
 
-        // Compatibilidade com os nomes que já estão gravados nos arquivos TMX.
         switch (identificador) {
             case "undeadcriptyhall":
             case "undeadcrypthall":
-                return 3; // UndeadCrypt-HALL1.tmx
+                return 3;
 
             case "thedepthsroom1":
             case "thedephts1":
-                return 5; // TheDepths1.tmx
+                return 5;
 
             case "thedepths4":
-                return 8; // TheDepthsBoss.tmx
+                return 8;
 
             case "thedragonscave1":
             case "dragoncave1":
-                return 9; // Dragon'sCave1.tmx
+                return 9;
 
             case "dragonboss":
-                return 10; // DragonBossArena.tmx
+                return 10;
 
             default:
                 return -1;
@@ -289,82 +355,84 @@ public class MapRenderer {
 
         trocarMapa(Mapas[indiceDestino]);
         mapaAtual = indiceDestino;
+        tocarMusicaDoMapa(mapaAtual);
     }
 
     public boolean verificarColisao(Rectangle hitboxJogador) {
-       for (Rectangle parede : colisoes) {
-        if (hitboxJogador.overlaps(parede)) {
-            return true;
+        for (Rectangle parede : colisoes) {
+            if (hitboxJogador.overlaps(parede)) {
+                return true;
+            }
         }
+        return false;
     }
-    return false;
-}
 
     public void avancarMapa() {
-     if (mapaAtual + 1 < Mapas.length) {
-        mapaAtual++;
-        trocarMapa(Mapas[mapaAtual]);
+        if (mapaAtual + 1 < Mapas.length) {
+            mapaAtual++;
+            trocarMapa(Mapas[mapaAtual]);
+            tocarMusicaDoMapa(mapaAtual);
+        }
     }
-}
 
     public void voltarMapa() {
-     if (mapaAtual - 1 >= 0) {
-        mapaAtual--;
-        trocarMapa(Mapas[mapaAtual]);
+        if (mapaAtual - 1 >= 0) {
+            mapaAtual--;
+            trocarMapa(Mapas[mapaAtual]);
+            tocarMusicaDoMapa(mapaAtual);
+        }
     }
-}
 
     private void trocarMapa(String caminho) {
-    if (mapa != null) mapa.dispose();
-    if (renderizadorMapa != null) renderizadorMapa.dispose();
-    carregarMapa(caminho);
-}
+        if (mapa != null) mapa.dispose();
+        if (renderizadorMapa != null) renderizadorMapa.dispose();
+        carregarMapa(caminho);
+    }
 
     public void render(OrthographicCamera camera) {
-    float margem = 64f;
+        float margem = 64f;
 
-    float larguraVisivel = camera.viewportWidth * camera.zoom;
-    float alturaVisivel = camera.viewportHeight * camera.zoom;
+        float larguraVisivel = camera.viewportWidth * camera.zoom;
+        float alturaVisivel = camera.viewportHeight * camera.zoom;
 
-    float x = camera.position.x - (larguraVisivel / 2f) - margem;
-    float y = camera.position.y - (alturaVisivel / 2f) - margem;
-    float larguraTotal = larguraVisivel + (margem * 2f);
-    float alturaTotal = alturaVisivel + (margem * 2f);
+        float x = camera.position.x - (larguraVisivel / 2f) - margem;
+        float y = camera.position.y - (alturaVisivel / 2f) - margem;
+        float larguraTotal = larguraVisivel + (margem * 2f);
+        float alturaTotal = alturaVisivel + (margem * 2f);
 
-    renderizadorMapa.setView(camera.combined, x, y, larguraTotal, alturaTotal);
-    renderizadorMapa.render();
+        renderizadorMapa.setView(camera.combined, x, y, larguraTotal, alturaTotal);
+        renderizadorMapa.render();
     }
 
     public MapLayer getCamadaColisoes() {
-
         return camadaColisoes;
     }
 
     public MapObjects getObjetosSpawn() {
-    if (camadaSpawnInimigos == null) {
-        return new MapObjects(); //
+        if (camadaSpawnInimigos == null) {
+            return new MapObjects();
+        }
+        return camadaSpawnInimigos.getObjects();
     }
-    return camadaSpawnInimigos.getObjects();
-}
 
     public MapObjects getObjetosPathing() {
-         if (camadaPathing == null) {
-        return new MapObjects();
-    }
+        if (camadaPathing == null) {
+            return new MapObjects();
+        }
         return camadaPathing.getObjects();
     }
 
     public float getLarguraMapa() {
-
         return larguraMapa;
     }
 
     public float getAlturaMapa() {
-
         return alturaMapa;
     }
 
     public void dispose() {
+
+        pararMusica();
 
         if (renderizadorMapa != null) {
             renderizadorMapa.dispose();
@@ -376,22 +444,22 @@ public class MapRenderer {
     }
 
     public float getEntradaX() {
-    return ENTRADA_X[mapaAtual];
-   }
+        return ENTRADA_X[mapaAtual];
+    }
 
     public MapLayer getCamadaPathing() {
         return camadaPathing;
     }
 
     public float getEntradaY() {
-    return alturaMapa - ENTRADA_Y[mapaAtual];
-   }
+        return alturaMapa - ENTRADA_Y[mapaAtual];
+    }
 
     public float getVoltaX() {
-    return VOLTA_X[mapaAtual];
-   }
+        return VOLTA_X[mapaAtual];
+    }
 
     public float getVoltaY() {
-    return alturaMapa - VOLTA_Y[mapaAtual];
-   }
+        return alturaMapa - VOLTA_Y[mapaAtual];
+    }
 }

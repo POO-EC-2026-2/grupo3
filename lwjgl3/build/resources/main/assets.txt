@@ -592,6 +592,8 @@ maps/ambiente.tmx
 maps/mainlevbuild01.tsx
 maps/teste.tmx
 maps/tl_dungeon.tsx
+musicas/crypt.mp3
+sons/acerto.ogg
 ui/font-list.fnt
 ui/font-subtitle.fnt
 ui/font-window.fnt
