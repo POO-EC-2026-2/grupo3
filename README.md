@@ -1,27 +1,95 @@
-﻿## Execução do Projeto — Front-end
+# DG Crawler — Projeto-POO
 
-O projeto DG Crawler utiliza Java e LibGDX para o desenvolvimento de um jogo RPG de exploração de masmorras em perspectiva 2D top-down.
+Jogo de **RPG de Fantasia Medieval 2D** (*dungeon crawler*) em perspectiva *top-down* para **Desktop**, com combate estratégico por turnos, desenvolvido em **Java** com **LibGDX**, **ORMLite** e **SQLite**.
+
+---
+
+## Sobre o Projeto
+
+O **DG Crawler** é um jogo *Role-Playing Game* em duas dimensões ambientado em um mundo de fantasia medieval. O jogador controla um personagem, explora masmorras, gerencia itens e habilidades, enfrenta inimigos em combates por turnos e progride ao longo da jornada.
+
+* **Plataforma:** Desktop (Windows, Linux)
+* **Público-Alvo:** Entusiastas de fantasia medieval e de jogos de RPG com combate estratégico por turnos.
+
+---
+
+## Integrantes da Equipe
+
+| Aluno | Cargo Atribuído | Escopo de Atuação |
+| :--- | :--- | :--- |
+| Jhonathan de Oliveira Silva | Líder de Projeto & Técnico | Gerenciamento do projeto e liderança técnica. |
+| Felipe Silva Rêgo | Arquiteto de Software | Modelagem arquitetural e estrutura do sistema. |
+| Felipe Veloso | Engenheiro de QA / Testes | Garantia de qualidade, validação e testes. |
+| João Martins Matos | Desenvolvedor Frontend | Interface gráfica e componentes visuais. |
+| Wictor Hugo Damasceno de Oliveira | Desenvolvedor Backend | Regras de negócio e manipulação de dados. |
+
+---
+
+## Tecnologias Utilizadas
+
+* **Linguagem:** Java (Orientado a Objetos)
+* **Front-end / Engine 2D:** LibGDX 
+* **Build e Dependências:** Gradle
+* **Persistência (Back-end):** ORMLite + SQLite
+* **Modelagem:** PlantUML (Diagramas de Classes, Casos de Uso e Sequência)
+
+---
+
+## Modelagem Inicial
+
+* **Diagrama de Classes:**
+
+  
+<img width="3447" height="1316" alt="UMLClasses" src="https://github.com/user-attachments/assets/6bf1d5e6-d6ab-4b8c-ad9e-b00b2e85f9d7" />
+
+* **Diagrama de Sequência:**
+
+
+<img width="1172" height="1018" alt="UMLSequenciaPlayer" src="https://github.com/user-attachments/assets/a7052bb2-834a-42b1-96bd-cda64d73c9bb" />
+<img width="596" height="549" alt="UMLSequenciaMonstro" src="https://github.com/user-attachments/assets/e564a558-b3eb-48ff-b55e-36e6e590de4f" />
+
+* **Diagrama de Casos de Uso:**
+
+
+<img width="882" height="532" alt="UMLCasosdeUsoPlayer" src="https://github.com/user-attachments/assets/0ab2ed23-b893-49c2-b3aa-57c511f7635f" />
+<img width="972" height="396" alt="UMLCasosdeUsoMonstro" src="https://github.com/user-attachments/assets/809e01fd-8341-4e52-ab2e-1bcffcd668e1" />
+
+---
+
+## Arquitetura do Back-end
+
+O pacote 'model' concentra as regras de domínio e persistência de dados:
+
+* **Entidades e Contratos:** 'Entidade' (classe abstrata base), 'Player' (implementa 'Inventario'), 'Monstro' e 'Habilidade'.
+* **Persistência:** 'Database' e repositórios ('PlayerRepository', 'MonstroRepository', 'HabilidadeRepository') responsáveis pelo CRUD e cache em memória no SQLite.
+* **Combate por Turnos:** Controle de estamina, rolagem de d20 contra agilidade para esquiva, multiplicador de fraqueza elemental/tipo e efeitos por turno.
+
+---
+
+## Execução do Projeto — Front-end
+
+O projeto **DG Crawler** utiliza **Java** e **LibGDX** para o desenvolvimento de um jogo RPG de exploração de masmorras em perspectiva 2D *top-down*.
 
 Atualmente, o front-end contempla a estrutura inicial do jogo, incluindo a tela de exploração, carregamento do mapa, movimentação do jogador e sistema de câmera, além das funcionalidades de interface já implementadas.
 
 ### Requisitos
 
-- Java JDK compatível com a versão configurada no projeto.
-- IntelliJ IDEA ou outra IDE com suporte a projetos Gradle.
-- Conexão com a internet na primeira execução, para baixar as dependências necessárias.
+* Java JDK compatível com a versão configurada no projeto.
+* IntelliJ IDEA ou outra IDE com suporte a projetos Gradle.
+* Conexão com a internet na primeira execução, para baixar as dependências necessárias.
 
 ### Como executar
 
-1. Clone o repositório do DG Crawler.
-2. Abra a pasta raiz do projeto na IntelliJ IDEA ou VSCode.
+1. Clone o repositório do **DG Crawler**.
+2. Abra a pasta raiz do projeto na **IntelliJ IDEA**.
 3. Aguarde a sincronização e a importação das dependências do Gradle.
-4. Na janela Gradle, acesse `lwjgl3` → `Tasks` → `application`.
+4. Na janela **Gradle**, acesse `lwjgl3` → `Tasks` → `application`.
 5. Execute a tarefa `run`.
 
 Alternativamente, na raiz do projeto, execute pelo terminal:
 
 **Windows:**
-```bash
+```bat
 gradlew.bat lwjgl3:run
 ```
 
@@ -30,4 +98,13 @@ gradlew.bat lwjgl3:run
 ./gradlew lwjgl3:run
 ```
 
-Após a execução, será aberta a janela do jogo, permitindo visualizar e testar as funcionalidades do front-end atualmente implementadas.# Projeto-POO
+Após a execução, será aberta a janela do jogo, permitindo visualizar e testar as funcionalidades do front-end atualmente implementadas.
+
+---
+
+## Referências e Inspirações
+
+* **Franquia Persona (Atlus):** Referência principal para o sistema de combate tático por turnos e navegação dos menus de habilidades/magias da party.
+* **Terraria (Re-Logic):** Inspiração para a estética visual 2D em *pixel art* e exploração do ambiente.
+* **Stardew Valley (ConcernedApe):** Referência de interface de usuário (UI) e organização intuitiva do sistema de inventário e equipamentos.
+* **The Binding of Isaac: Rebirth (Nicalis):** Referência para a diversidade e gerenciamento do catálogo de criaturas (bestiário) e status de combate.
