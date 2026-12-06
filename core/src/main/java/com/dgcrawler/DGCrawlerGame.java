@@ -10,6 +10,7 @@ import java.sql.SQLException;
 public class DGCrawlerGame extends Game {
 
     private DatabaseManager databaseManager;
+    private GameDataInitializer gameDataInitializer;
 
     @Override
     public void create() {
@@ -23,12 +24,12 @@ public class DGCrawlerGame extends Game {
 
             System.out.println("Banco de dados inicializado com sucesso!");
 
-            GameDataInitializer dataInitializer =
+            gameDataInitializer =
                 new GameDataInitializer(databaseManager);
 
-            dataInitializer.inicializarHabilidadesIniciais();
-            dataInitializer.inicializarJogadorInicial();
-            dataInitializer.inicializarMonstrosIniciais();
+            gameDataInitializer.inicializarHabilidadesIniciais();
+            gameDataInitializer.inicializarJogadorInicial();
+            gameDataInitializer.inicializarMonstrosIniciais();
 
         } catch (SQLException e) {
 
@@ -46,6 +47,16 @@ public class DGCrawlerGame extends Game {
         return databaseManager;
     }
 
+    public void iniciarNovoJogo() {
+        if (gameDataInitializer == null) {
+            throw new IllegalStateException(
+                "GameDataInitializer ainda não foi inicializado."
+            );
+        }
+
+        gameDataInitializer.iniciarNovoJogo();
+    }
+
     @Override
     public void dispose() {
 
@@ -55,4 +66,5 @@ public class DGCrawlerGame extends Game {
             databaseManager.close();
         }
     }
+
 }

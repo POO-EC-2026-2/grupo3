@@ -79,6 +79,54 @@ public class GameDataInitializer {
         System.out.println("Jogador inicial cadastrado.");
     }
 
+    public Player iniciarNovoJogo() {
+
+        Habilidade corteDuplo = buscarHabilidade("Corte Duplo");
+        Habilidade corteForte = buscarHabilidade("Corte Forte");
+        Habilidade corteHeroico = buscarHabilidade("Corte Heroico");
+        Habilidade corteEscarlate = buscarHabilidade("Corte Escarlate");
+
+        if (corteDuplo == null ||
+            corteForte == null ||
+            corteHeroico == null ||
+            corteEscarlate == null) {
+
+            throw new IllegalStateException(
+                "Não foi possível encontrar todas as habilidades iniciais."
+            );
+        }
+
+        List<Player> jogadores = playerRepository.loadAll();
+
+        boolean precisaCriar = jogadores == null || jogadores.isEmpty();
+
+        Player player;
+
+        if (precisaCriar) {
+            player = new Player();
+            player.setName("Jogador");
+        } else {
+            player = jogadores.get(0);
+        }
+
+        player.resetarParaNovoJogo(
+            corteDuplo.getIdSkill(),
+            corteForte.getIdSkill(),
+            corteHeroico.getIdSkill(),
+            corteEscarlate.getIdSkill()
+        );
+
+        if (precisaCriar) {
+            playerRepository.create(player);
+        } else {
+            playerRepository.update(player);
+        }
+
+        System.out.println("Novo jogo iniciado. Atributos do jogador restaurados.");
+
+        return player;
+    }
+
     public void inicializarMonstrosIniciais() {
 
         List<Monstro> monstrosExistentes = monstroRepository.loadAll();

@@ -42,9 +42,9 @@ public class CombatInterface {
     private BarraSegmentada barraHp;
     private BarraSegmentada barraStm;
 
-    private final Label[] nomesInimigos = new Label[2];
-    private final BarraSegmentada[] barrasInimigos = new BarraSegmentada[2];
-    private final Table[] indicadoresInimigos = new Table[2];
+    private final Label[] nomesInimigos = new Label[3];
+    private final BarraSegmentada[] barrasInimigos = new BarraSegmentada[3];
+    private final Table[] indicadoresInimigos = new Table[3];
 
     private final TextButton[] botoesHabilidades = new TextButton[4];
 
@@ -327,7 +327,7 @@ public class CombatInterface {
         painelInimigos.top();
         painelInimigos.setTouchable(Touchable.childrenOnly);
 
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 3; i++) {
 
             final int indice = i;
 
@@ -336,12 +336,18 @@ public class CombatInterface {
             indicador.setBackground(fundo);
             indicador.setTouchable(Touchable.disabled);
 
+            indicador.padTop(8);
+            indicador.padLeft(10);
+            indicador.padRight(10);
+
+            indicador.padBottom(14);
+
             indicador.addListener(new ClickListener() {
 
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
 
-                    if (!selecaoAlvoAtiva) {
+                    if (!selecaoAlvoAtiva || !inimigosVivos[indice]) {
                         return;
                     }
 
@@ -362,6 +368,8 @@ public class CombatInterface {
                 labelStyle
             );
 
+            nomesInimigos[i].setAlignment(Align.center);
+
             barrasInimigos[i] = new BarraSegmentada(
                 10,
                 criarDrawable(texturaHp),
@@ -369,16 +377,19 @@ public class CombatInterface {
             );
 
             indicador.add(nomesInimigos[i])
-                .left()
-                .padBottom(4);
+                .width(170)
+                .center()
+                .padBottom(6);
 
             indicador.row();
 
             indicador.add(barrasInimigos[i].getTable())
-                .left();
+                .center()
+                .padBottom(8);
 
             painelInimigos.add(indicador)
                 .width(190)
+                .height(64)
                 .pad(10);
         }
 
@@ -778,20 +789,70 @@ public class CombatInterface {
         int hpMax
     ) {
 
-        if (indice < 0 || indice >= 2) {
+        if (indice < 0 || indice >= 3) {
             return;
         }
 
-        nomesInimigos[indice].setText(nome);
+        inimigosVivos[indice] = hp > 0;
+
+        nomesInimigos[indice].setText(
+            nome == null || nome.isBlank()
+                ? "INIMIGO"
+                : nome
+        );
+
         barrasInimigos[indice].atualizar(hp, hpMax);
+
+        atualizarCorIndicador(indice);
+    }
+
+    private void atualizarCorIndicador(int indice) {
+
+        if (!inimigosVivos[indice]) {
+
+            indicadoresInimigos[indice].setColor(Color.GRAY);
+            nomesInimigos[indice].setColor(Color.GRAY);
+
+        } else if (indice == alvoSelecionado) {
+
+            indicadoresInimigos[indice].setColor(Color.GOLD);
+            nomesInimigos[indice].setColor(Color.GOLD);
+
+        } else {
+
+            indicadoresInimigos[indice].setColor(Color.WHITE);
+            nomesInimigos[indice].setColor(Color.WHITE);
+        }
     }
 
     public void setQuantidadeInimigos(int quantidade) {
 
-        quantidade = MathUtils.clamp(quantidade, 0, 2);
+        int quantidadeVisivel = MathUtils.clamp(
+            quantidade,
+            0,
+            indicadoresInimigos.length
+        );
 
-        for (int i = 0; i < 2; i++) {
-            indicadoresInimigos[i].setVisible(i < quantidade);
+        for (int i = 0; i < indicadoresInimigos.length; i++) {
+
+            boolean visivel = i < quantidadeVisivel;
+
+            Table indicador = indicadoresInimigos[i];
+
+            if (indicador == null) {
+                continue;
+            }
+
+            indicador.setVisible(visivel);
+
+            if (!visivel) {
+
+                inimigosVivos[i] = false;
+
+                indicador.setTouchable(
+                    Touchable.disabled
+                );
+            }
         }
     }
 
@@ -806,15 +867,17 @@ public class CombatInterface {
             }
 
             boolean disponivel =
-                ativa && indicadoresInimigos[i].isVisible();
+                ativa
+                    && indicadoresInimigos[i].isVisible()
+                    && inimigosVivos[i];
 
             indicadoresInimigos[i].setTouchable(
-                disponivel ? Touchable.enabled : Touchable.disabled
+                disponivel
+                    ? Touchable.enabled
+                    : Touchable.disabled
             );
 
-            indicadoresInimigos[i].setColor(
-                i == alvoSelecionado ? Color.GOLD : Color.WHITE
-            );
+            atualizarCorIndicador(i);
         }
     }
 
@@ -823,10 +886,7 @@ public class CombatInterface {
         alvoSelecionado = indice;
 
         for (int i = 0; i < 2; i++) {
-
-            indicadoresInimigos[i].setColor(
-                i == alvoSelecionado ? Color.GOLD : Color.WHITE
-            );
+            atualizarCorIndicador(i);
         }
     }
 

@@ -55,6 +55,20 @@ public class Monstro extends Entidade {
         this.turnosStun = 0;
     }
 
+    public Monstro criarInstanciaParaSpawn() {
+        return new Monstro(
+            nomeMonstro,
+            fraqueza,
+            hpMax,
+            agility,
+            stmMax,
+            ataque1,
+            ataque2,
+            ataque3,
+            ataque4
+        );
+    }
+
     public String getNomeMonstro() {
         return nomeMonstro;
     }

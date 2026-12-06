@@ -25,6 +25,7 @@ import com.dgcrawler.view.render.MonstroRenderer;
 import com.dgcrawler.model.MonstroModel;
 import com.dgcrawler.backend.model.Player;
 import java.util.List;
+import java.util.ArrayList;
 import com.dgcrawler.view.ui.CombatInterface;
 import com.dgcrawler.backend.model.Habilidade;
 
@@ -84,13 +85,6 @@ public class ExplorationScreen extends ScreenAdapter {
                 "Não foi possível carregar o jogador do banco de dados."
             );
         }
-
-        jogadorCombate.setPotionsHp(3);
-        jogadorCombate.setPotionsStm(3);
-
-        game.getDatabaseManager()
-            .getPlayerRepository()
-            .update(jogadorCombate);
 
         combatController = new CombatController(
             game.getDatabaseManager().getHabilidadeRepository()

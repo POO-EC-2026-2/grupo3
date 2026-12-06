@@ -30,6 +30,35 @@ public class Player extends Entidade implements Inventario {
         setAtaque4(4);
     }
 
+    public void resetarParaNovoJogo(
+        int ataque1Inicial,
+        int ataque2Inicial,
+        int ataque3Inicial,
+        int ataque4Inicial
+    ) {
+        setHpMax(20);
+        setHp(20);
+
+        setStmMax(10);
+        setStm(10);
+
+        setAgility(10);
+
+        setPotionsHp(3);
+        setPotionsStm(3);
+
+        this.arma = 0;
+
+        setAtaque1(ataque1Inicial);
+        setAtaque2(ataque2Inicial);
+        setAtaque3(ataque3Inicial);
+        setAtaque4(ataque4Inicial);
+
+        setTurnosBurn(0);
+        setTurnosPoison(0);
+        setTurnosStun(0);
+    }
+
     public String getName() {
         return this.name;
     }
