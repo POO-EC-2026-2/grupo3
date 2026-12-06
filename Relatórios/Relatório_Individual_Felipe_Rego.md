@@ -28,7 +28,7 @@ Modelagem estática de todo o pacote model, contemplando:
 * **Turno de Batalha** (Diagrama de Sequência - Turno de Batalha): Descreve o ciclo completo de combate dividido em três blocos: Preparação da Batalha, turno do Jogador, turno do Monstro;
 * **Ataque do Monstro** (Diagrama de Sequência - Ataque do Monstro): Detalha especificamente a lógica interna do ataque inimigo em duas etapas: Seleção da Habilidade e Execução do Ataque, documentando a filtragem dos slots válidos, o sorteio aleatório, a rolagem do dado d20 contra agility, a aplicação dos efeitos (burn, poison, stun, lifesteal, stmSteal) e o encerramento da conexão com rpg.db.
 
-### 2.5. Documentação Principal do Repositório (`README.md`)
+### 2.4. Documentação Principal do Repositório (`README.md`)
 Criação e estruturação do arquivo README.md na raiz do projeto, reunindo de forma organizada:
 * Apresentação geral do **DG Crawler**, plataforma, público-alvo, tabela de integrantes com cargos/escopo e lista de tecnologias utilizadas.
 * Integração visual dos 5 diagramas UML (Classes, Casos de Uso e Sequência) diretamente na página inicial do repositório.
