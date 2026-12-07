@@ -327,6 +327,8 @@ public class MainMenuScreen implements Screen {
                 Actor actor
             ) {
 
+                game.iniciarNovoJogo();
+
                 game.setScreen(
                     new ExplorationScreen(game)
                 );

@@ -129,7 +129,7 @@
  <objectgroup id="7" name="Transições" visible="0" locked="1">
   <object id="9" x="767.201" y="188.396" width="37.0738" height="102.899">
    <properties>
-    <property name="transicao" value="destino: exterior2"/>
+    <property name="avancar" value="destino: exterior2"/>
    </properties>
   </object>
  </objectgroup>

@@ -1,60 +1,357 @@
 package com.dgcrawler.view.render;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.MapObjects;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
+
+import java.util.Locale;
 
 public class MapRenderer {
 
-    private static final String CAMINHO_MAPA = "maps/ambiente.tmx";
-    private static final String NOME_CAMADA_COLISOES = "Colisoes";
+    private static final String[] Mapas = {
+        "maps/Mapas/Exterior1.tmx",
+        "maps/Mapas/Exterior2.tmx",
+        "maps/Mapas/UndeadCripty-room1.tmx",
+        "maps/Mapas/UndeadCrypt-HALL1.tmx",
+        "maps/Mapas/UndeadCripty-room2.tmx",
+        "maps/Mapas/TheDepths1.tmx",
+        "maps/Mapas/TheDepths2.tmx",
+        "maps/Mapas/TheDepths3.tmx",
+        "maps/Mapas/TheDepthsBoss.tmx",
+        "maps/Mapas/Dragon'sCave1.tmx",
+        "maps/Mapas/DragonBossArena.tmx"
+    };
+
+    private static final String[] IDS_MAPAS = {
+        "exterior1",
+        "exterior2",
+        "undeadcrypt-room1",
+        "undeadcrypt-hall1",
+        "undeadcrypt-room2",
+        "thedepths1",
+        "thedepths2",
+        "thedepths3",
+        "thedepthsboss",
+        "dragonscave1",
+        "dragonbossarena"
+    };
+
+    private static final String NOME_CAMADA_COLISOES = "Colisões";
+    private static final String NOME_CAMADA_TRANSICOES = "Transições";
+    private static final String NOME_CAMADA_TRANSICAO = "Transição";
+    private static final String NOME_CAMADA_SPAWN = "SpawnInimigos";
+    private static final String NOME_CAMADA_PATHING = "Pathing";
 
     private TiledMap mapa;
     private OrthogonalTiledMapRenderer renderizadorMapa;
-    private TiledMapTileLayer camadaColisoes;
+    private MapLayer camadaColisoes;
+    private MapLayer camadaSpawnInimigos;
+    private Array<Rectangle> colisoes = new Array<>();
+    private Array<RectangleMapObject> transicoes = new Array<>();
+    private MapLayer camadaPathing;
 
     private float larguraMapa;
     private float alturaMapa;
+    private int mapaAtual = 0;
 
     public MapRenderer() {
-
-        carregarMapa();
+        carregarMapa(Mapas[0]);
     }
 
-    private void carregarMapa() {
 
-        mapa = new TmxMapLoader().load(CAMINHO_MAPA);
+    public static final float[] ENTRADA_X = {
+    127f, 65f, 153f, 83f, 84f, 184f, 70f, 76f, 72f, 499f, 320f
+    };
+    public static final float[] ENTRADA_Y = {
+    341f, 283f, 169f, 218f, 294f, 150f, 251f, 330f, 336f, 568f, 570f
+    };
+    public static final float[] VOLTA_X = {
+    726f, 380f, 894f, 872f, 868f, 884f, 897f, 719f, 549f, 498f, 0f
+    };
+    public static final float[] VOLTA_Y = {
+    236f, 212f, 375f, 221f, 254f, 372f, 252f, 329f, 181f, 189f, 0f
+    };
+
+
+    private void carregarMapa(String caminhoMapa) {
+
+        mapa = new TmxMapLoader().load(caminhoMapa);
 
         renderizadorMapa = new OrthogonalTiledMapRenderer(mapa);
 
-        camadaColisoes = (TiledMapTileLayer)
-            mapa.getLayers().get(NOME_CAMADA_COLISOES);
+        colisoes.clear();
+        transicoes.clear();
+
+        camadaColisoes = mapa.getLayers().get(NOME_CAMADA_COLISOES);
 
         if (camadaColisoes == null) {
             throw new IllegalStateException(
-                "A camada Colisoes não foi encontrada!"
+                "A camada de colisões não foi encontrada no mapa: " + caminhoMapa
             );
         }
 
-        larguraMapa = camadaColisoes.getWidth()
-            * camadaColisoes.getTileWidth();
+        for (MapObject objeto : camadaColisoes.getObjects()) {
 
-        alturaMapa = camadaColisoes.getHeight()
-            * camadaColisoes.getTileHeight();
+            if (objeto instanceof RectangleMapObject) {
+
+                Rectangle retangulo =
+                    ((RectangleMapObject) objeto).getRectangle();
+
+                colisoes.add(retangulo);
+            }
+        }
+
+        camadaPathing = mapa.getLayers().get(NOME_CAMADA_PATHING);
+        camadaSpawnInimigos = mapa.getLayers().get(NOME_CAMADA_SPAWN);
+
+        // Alguns mapas usam "Transições" e outros usam "Transição".
+        MapLayer camadaTransicoes =
+            mapa.getLayers().get(NOME_CAMADA_TRANSICOES);
+
+        if (camadaTransicoes == null) {
+            camadaTransicoes = mapa.getLayers().get(NOME_CAMADA_TRANSICAO);
+        }
+
+        if (camadaTransicoes == null) {
+            camadaTransicoes = mapa.getLayers().get("Transicoes");
+        }
+
+        if (camadaTransicoes != null) {
+
+            for (MapObject objeto : camadaTransicoes.getObjects()) {
+
+                if (objeto instanceof RectangleMapObject) {
+
+                    transicoes.add((RectangleMapObject) objeto);
+                }
+            }
+
+        } else {
+
+            System.out.println(
+                "[MAPA] Camada de transições não encontrada: " + caminhoMapa
+            );
+        }
+
+        // Atualiza as dimensões do mapa atual.
+        int larguraEmTiles =
+            mapa.getProperties().get("width", Integer.class);
+
+        int alturaEmTiles =
+            mapa.getProperties().get("height", Integer.class);
+
+        int larguraTile =
+            mapa.getProperties().get("tilewidth", Integer.class);
+
+        int alturaTile =
+            mapa.getProperties().get("tileheight", Integer.class);
+
+        larguraMapa = larguraEmTiles * larguraTile;
+        alturaMapa = alturaEmTiles * alturaTile;
+
+        System.out.println(
+            "[MAPA] Carregado: " + caminhoMapa
+                + " | Transições: " + transicoes.size
+        );
     }
+
+    public int verificarTransicao(Rectangle hitboxJogador) {
+
+        for (RectangleMapObject obj : transicoes) {
+
+            if (!hitboxJogador.overlaps(obj.getRectangle())) {
+                continue;
+            }
+
+            Object propriedade = obj.getProperties().get("transicao");
+
+            if (propriedade == null) {
+                continue;
+            }
+
+            int indiceDestino = localizarMapaDestino(propriedade.toString());
+
+            if (indiceDestino >= 0) {
+                System.out.println(
+                    "[TRANSIÇÃO] Destino encontrado: "
+                        + propriedade + " -> mapa " + indiceDestino
+                );
+                return indiceDestino;
+            }
+
+            System.out.println(
+                "[TRANSIÇÃO] Destino não reconhecido: " + propriedade
+            );
+        }
+
+        return -1;
+    }
+
+    /**
+     * Converte o texto configurado no Tiled para o índice do mapa.
+     * Aceita tanto "destino: exterior2" quanto os nomes antigos sem prefixo.
+     */
+    private int localizarMapaDestino(String valorPropriedade) {
+
+        if (valorPropriedade == null || valorPropriedade.isBlank()) {
+            return -1;
+        }
+
+        String destino = valorPropriedade.trim();
+        int separador = destino.indexOf(':');
+
+        if (separador >= 0) {
+            String propriedade = normalizarIdentificador(
+                destino.substring(0, separador)
+            );
+
+            if (!"destino".equals(propriedade)) {
+                return -1;
+            }
+
+            destino = destino.substring(separador + 1).trim();
+        }
+
+        String identificador = normalizarIdentificador(destino);
+
+        // Primeiro procura os identificadores oficiais dos mapas.
+        for (int i = 0; i < IDS_MAPAS.length; i++) {
+            if (normalizarIdentificador(IDS_MAPAS[i]).equals(identificador)) {
+                return i;
+            }
+        }
+
+        // Compatibilidade com os nomes que já estão gravados nos arquivos TMX.
+        switch (identificador) {
+            case "undeadcriptyhall":
+            case "undeadcrypthall":
+                return 3; // UndeadCrypt-HALL1.tmx
+
+            case "thedepthsroom1":
+            case "thedephts1":
+                return 5; // TheDepths1.tmx
+
+            case "thedepths4":
+                return 8; // TheDepthsBoss.tmx
+
+            case "thedragonscave1":
+            case "dragoncave1":
+                return 9; // Dragon'sCave1.tmx
+
+            case "dragonboss":
+                return 10; // DragonBossArena.tmx
+
+            default:
+                return -1;
+        }
+    }
+
+    private String normalizarIdentificador(String valor) {
+        return valor == null
+            ? ""
+            : valor.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+    }
+
+    public boolean estaSobreTransicao(Rectangle hitboxJogador) {
+
+        for (RectangleMapObject transicao : transicoes) {
+            if (hitboxJogador.overlaps(transicao.getRectangle())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public int getIndiceMapaAtual() {
+        return mapaAtual;
+    }
+
+    public void trocarParaMapa(int indiceDestino) {
+
+        if (indiceDestino < 0 || indiceDestino >= Mapas.length) {
+            System.out.println(
+                "[MAPA] Índice de destino inválido: " + indiceDestino
+            );
+            return;
+        }
+
+        if (indiceDestino == mapaAtual) {
+            return;
+        }
+
+        trocarMapa(Mapas[indiceDestino]);
+        mapaAtual = indiceDestino;
+    }
+
+    public boolean verificarColisao(Rectangle hitboxJogador) {
+       for (Rectangle parede : colisoes) {
+        if (hitboxJogador.overlaps(parede)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+    public void avancarMapa() {
+     if (mapaAtual + 1 < Mapas.length) {
+        mapaAtual++;
+        trocarMapa(Mapas[mapaAtual]);
+    }
+}
+
+    public void voltarMapa() {
+     if (mapaAtual - 1 >= 0) {
+        mapaAtual--;
+        trocarMapa(Mapas[mapaAtual]);
+    }
+}
+
+    private void trocarMapa(String caminho) {
+    if (mapa != null) mapa.dispose();
+    if (renderizadorMapa != null) renderizadorMapa.dispose();
+    carregarMapa(caminho);
+}
 
     public void render(OrthographicCamera camera) {
+    float margem = 64f;
 
-        renderizadorMapa.setView(camera);
+    float larguraVisivel = camera.viewportWidth * camera.zoom;
+    float alturaVisivel = camera.viewportHeight * camera.zoom;
 
-        renderizadorMapa.render();
+    float x = camera.position.x - (larguraVisivel / 2f) - margem;
+    float y = camera.position.y - (alturaVisivel / 2f) - margem;
+    float larguraTotal = larguraVisivel + (margem * 2f);
+    float alturaTotal = alturaVisivel + (margem * 2f);
+
+    renderizadorMapa.setView(camera.combined, x, y, larguraTotal, alturaTotal);
+    renderizadorMapa.render();
     }
 
-    public TiledMapTileLayer getCamadaColisoes() {
+    public MapLayer getCamadaColisoes() {
 
         return camadaColisoes;
+    }
+
+    public MapObjects getObjetosSpawn() {
+    if (camadaSpawnInimigos == null) {
+        return new MapObjects(); //
+    }
+    return camadaSpawnInimigos.getObjects();
+}
+
+    public MapObjects getObjetosPathing() {
+         if (camadaPathing == null) {
+        return new MapObjects();
+    }
+        return camadaPathing.getObjects();
     }
 
     public float getLarguraMapa() {
@@ -77,4 +374,24 @@ public class MapRenderer {
             mapa.dispose();
         }
     }
+
+    public float getEntradaX() {
+    return ENTRADA_X[mapaAtual];
+   }
+
+    public MapLayer getCamadaPathing() {
+        return camadaPathing;
+    }
+
+    public float getEntradaY() {
+    return alturaMapa - ENTRADA_Y[mapaAtual];
+   }
+
+    public float getVoltaX() {
+    return VOLTA_X[mapaAtual];
+   }
+
+    public float getVoltaY() {
+    return alturaMapa - VOLTA_Y[mapaAtual];
+   }
 }

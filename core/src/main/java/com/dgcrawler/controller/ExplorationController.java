@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.dgcrawler.model.PlayerModel;
 import com.dgcrawler.model.ExplorationState;
+import com.dgcrawler.view.render.MapRenderer;
 
 public class ExplorationController {
 
@@ -12,8 +13,7 @@ public class ExplorationController {
     private final PlayerController playerController;
     private final OrthographicCamera camera;
 
-    private final float larguraMapa;
-    private final float alturaMapa;
+    private final MapRenderer mapRenderer;
 
     private ExplorationState estado;
 
@@ -21,14 +21,12 @@ public class ExplorationController {
         PlayerModel player,
         PlayerController playerController,
         OrthographicCamera camera,
-        float larguraMapa,
-        float alturaMapa
+        MapRenderer mapRenderer
     ) {
         this.player = player;
         this.playerController = playerController;
         this.camera = camera;
-        this.larguraMapa = larguraMapa;
-        this.alturaMapa = alturaMapa;
+        this.mapRenderer = mapRenderer;
 
         this.estado = ExplorationState.EXPLORANDO;
     }
@@ -47,6 +45,9 @@ public class ExplorationController {
     private void atualizarCamera(Viewport viewport) {
 
         camera.position.set(player.getX(), player.getY(), 0);
+
+        float larguraMapa = mapRenderer.getLarguraMapa();
+        float alturaMapa = mapRenderer.getAlturaMapa();
 
         float metadeLargura = viewport.getWorldWidth() / 2f;
         float metadeAltura = viewport.getWorldHeight() / 2f;
@@ -78,6 +79,19 @@ public class ExplorationController {
         }
 
         camera.update();
+    }
+
+    public void iniciarCombate() {
+
+        if (estado == ExplorationState.EXPLORANDO) {
+            estado = ExplorationState.EM_COMBATE;
+        }
+    }
+
+    public void encerrarCombate() {
+        if (estado == ExplorationState.EM_COMBATE) {
+            estado = ExplorationState.EXPLORANDO;
+        }
     }
 
     public void pausar() {
