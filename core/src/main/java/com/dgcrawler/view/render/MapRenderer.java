@@ -43,7 +43,7 @@ public class MapRenderer {
         "musicas/depths.mp3",
         "musicas/boss.mp3",
         "musicas/dragon_cave.mp3",
-        "musicas/boss.mp3"
+        "musicas/boss2.mp3"
     };
 
     private static final String MUSICA_PADRAO = null;

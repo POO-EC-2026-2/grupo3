@@ -117,12 +117,12 @@
     <property name="colisao" value="true"/>
    </properties>
   </object>
-  <object id="7" x="752.069" y="127.867" width="47.6663" height="211.094">
+  <object id="7" x="706.672" y="127.867" width="92.3855" height="211.094">
    <properties>
     <property name="colisao" value="true"/>
    </properties>
   </object>
-  <object id="8" x="-1.51322" y="336.691" width="804.275" height="141.486">
+  <object id="8" x="-1.51322" y="311.722" width="804.275" height="166.454">
    <properties>
     <property name="colisao" value="true"/>
    </properties>
