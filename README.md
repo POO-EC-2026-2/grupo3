@@ -38,9 +38,9 @@ O **DG Crawler** é um jogo *Role-Playing Game* em duas dimensões ambientado em
 ## Modelagem Inicial
 
 * **Diagrama de Classes:**
-* Antigo: 
+Antigo: 
 <img width="3447" height="1316" alt="UMLClasses" src="https://github.com/user-attachments/assets/6bf1d5e6-d6ab-4b8c-ad9e-b00b2e85f9d7" />
-*  Atualizado:
+Atualizado:
 <img width="3573" height="1945" alt="UMLClassesNovo" src="https://github.com/user-attachments/assets/2295a2ed-5204-424f-ba01-e684c1e4fdd8" />
 
 * **Diagrama de Sequência:**
