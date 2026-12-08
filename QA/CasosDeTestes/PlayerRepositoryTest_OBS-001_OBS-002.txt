@@ -1,0 +1,514 @@
+package model;
+
+public class PlayerRepositoryTest {
+    public static void main(String[] args) {
+        Database database = new Database("player_repository_test.db");
+        PlayerRepository repository = new PlayerRepository(database);
+
+        testarCadastroEConsulta(repository);
+        testarAtualizacao(repository);
+        testarExclusaoComInstanciasDiferentes(repository);
+        testarAtualizacaoComInstanciasDiferentes(repository);
+        testarConsultaDeTodos(repository);
+        testarConsultaDeTodosVazia();
+        testarConsultaPorIdInexistente(repository);
+        testarExclusaoMesmaInstancia(repository);
+        testarCadastroNulo(repository);
+        testarCadastroSemNome(repository);
+        testarCadastroComNomeVazio(repository);
+        testarCadastroComNomeEmBranco(repository);
+        testarAtualizacaoComNomeVazio(repository);
+        testarAtualizacaoComNomeNulo(repository);
+        testarConsultasRepetidas(repository);
+        testarConsultaAposLoadAll(repository);
+        testarLoadAllRepetido(repository);
+        testarExclusaoDeJogadorNaoCarregado(repository);
+        testarAlternanciaDeJogadoresCarregados(repository);
+        testarConsultaAposExclusao(repository);
+        testarLoadAllAposExclusao(repository);
+        testarConsultaComIdsInvalidos(repository);
+        testarAtualizacaoDeJogadorInexistente(repository);
+        testarAtualizacaoDeJogadorCarregado(repository);
+        testarAtualizacaoDeJogadorNaoCarregado(repository);
+        testarExclusaoDeJogadorInexistente(repository);
+
+        database.close();
+
+        System.out.println("Todos os testes passaram!");
+    }
+
+    public static void testarCadastroEConsulta(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Arthur");
+
+        Player cadastrado = repository.create(player);
+
+        verificar(cadastrado != null, "Cadastro do jogador");
+        verificar(cadastrado.getId() > 0, "Geração automática do ID");
+
+        Player encontrado = repository.loadFromId(cadastrado.getId());
+
+        verificar(encontrado != null, "Consulta por ID");
+        verificar(encontrado.getName().equals("Arthur"), "Nome do jogador");
+        verificar(encontrado.getHp() == 20, "HP inicial");
+        verificar(encontrado.getHpMax() == 10, "HP máximo inicial");
+        verificar(encontrado.getStm() == 10, "STM inicial");
+    }
+
+
+    public static void testarAtualizacao(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Arthur");
+
+        repository.create(player);
+
+        player.setName("Arthos");
+        player.setHp(7);
+        player.setStm(5);
+
+        repository.update(player);
+
+        Player atualizado = repository.loadFromId(player.getId());
+
+        verificar(atualizado.getName().equals("Arthos"), "Atualização do nome");
+        verificar(atualizado.getHp() == 7, "Atualização do HP");
+        verificar(atualizado.getStm() == 5, "Atualização da STM");
+    }
+
+
+    
+    public static void testarExclusaoComInstanciasDiferentes(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Guerreiro");
+
+        repository.create(player);
+
+        int id = player.getId();
+
+        Player carregado = repository.loadFromId(id);
+
+        verificar(carregado != null, "Consulta para teste de exclusão");
+        verificar(carregado != player, "Instâncias diferentes do mesmo jogador");
+
+        repository.delete(carregado);
+        System.out.println("Consulta após exclusão: " + repository.loadFromId(id));
+
+        //verificar(repository.getLoadedPlayers().stream().noneMatch(p -> p.getId() == id), "Remoção do jogador do cache por ID");
+
+        verificar(repository.loadFromId(id) == null, "Exclusão do jogador do banco");
+    }
+
+    public static void testarAtualizacaoComInstanciasDiferentes(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Cavaleiro");
+
+        repository.create(player);
+
+        Player carregado = repository.loadFromId(player.getId());
+
+        verificar(carregado != player, "Instâncias diferentes para atualização");
+
+        player.setName("Cavaleiro Real");
+        player.setHp(8);
+
+        repository.update(player);
+
+        //verificar(carregado.getName().equals("Cavaleiro Real"), "Atualização do nome da instância carregada no cache");
+        //verificar(carregado.getHp() == 8, "Atualização do HP da instância carregada no cache");
+    }
+
+    public static void testarConsultaDeTodos(PlayerRepository repository) {
+        Player primeiro = new Player();
+        primeiro.setName("Guerreiro");
+
+        Player segundo = new Player();
+        segundo.setName("Mago");
+
+        repository.create(primeiro);
+        repository.create(segundo);
+
+        java.util.List<Player> jogadores = repository.loadAll();
+
+        verificar(jogadores != null, "Consulta de todos os jogadores");
+        verificar(jogadores.stream().anyMatch(p -> p.getId() == primeiro.getId()), "Primeiro jogador presente na consulta");
+        verificar(jogadores.stream().anyMatch(p -> p.getId() == segundo.getId()), "Segundo jogador presente na consulta");
+        verificar(repository.getLoadedPlayers() == jogadores, "Atualização da lista do cache");
+        verificar(repository.getLoadedPlayer() == jogadores.get(0), "Atualização do jogador carregado");
+    }
+
+    public static void testarConsultaDeTodosVazia() {
+        Database databaseVazio = new Database("player_repository_empty_test.db");
+        PlayerRepository repositoryVazio = new PlayerRepository(databaseVazio);
+
+        java.util.List<Player> jogadores = repositoryVazio.loadAll();
+
+        verificar(jogadores != null, "Consulta com banco vazio");
+        verificar(jogadores.isEmpty(), "Lista vazia quando não existem jogadores");
+        verificar(repositoryVazio.getLoadedPlayer() == null, "Nenhum jogador carregado");
+
+        databaseVazio.close();
+    }
+
+    public static void testarConsultaPorIdInexistente(PlayerRepository repository) {
+        int quantidadeAnterior = repository.getLoadedPlayers().size();
+
+        Player encontrado = repository.loadFromId(Integer.MAX_VALUE);
+
+        verificar(encontrado == null, "Consulta por ID inexistente");
+        verificar(repository.getLoadedPlayer() == null, "Jogador carregado após consulta inexistente");
+        verificar(repository.getLoadedPlayers().size() == quantidadeAnterior, "Cache preservado após consulta inexistente");
+    }
+
+    public static void testarExclusaoMesmaInstancia(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Arqueiro");
+
+        repository.create(player);
+
+        int id = player.getId();
+
+        verificar(repository.getLoadedPlayer() == player, "Jogador cadastrado como instância carregada");
+
+        repository.delete(player);
+
+        verificar(repository.getLoadedPlayers().stream().noneMatch(p -> p.getId() == id), "Remoção da mesma instância do cache");
+
+        verificar(repository.getLoadedPlayer() == null, "Limpeza do jogador carregado após exclusão");
+
+        verificar(repository.loadFromId(id) == null, "Exclusão da mesma instância do banco");
+    }
+
+    public static void testarCadastroNulo(PlayerRepository repository) {
+        Player cadastrado = repository.create(null);
+
+        verificar(cadastrado == null, "Cadastro de jogador nulo");
+    }
+
+    public static void testarCadastroSemNome(PlayerRepository repository) {
+        Player player = new Player();
+
+        Player cadastrado = repository.create(player);
+
+        verificar(cadastrado != null, "Cadastro de jogador sem nome");
+        verificar(cadastrado.getId() > 0, "Geração de ID para jogador sem nome");
+    }
+
+    public static void testarCadastroComNomeVazio(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("");
+
+        Player cadastrado = repository.create(player);
+
+        verificar(cadastrado != null, "Cadastro com nome vazio");
+
+        if (cadastrado != null) {
+            verificar(cadastrado.getId() > 0, "Geração de ID com nome vazio");
+        }
+    }
+
+    public static void testarCadastroComNomeEmBranco(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("   ");
+
+        Player cadastrado = repository.create(player);
+
+        verificar(cadastrado != null, "Cadastro com nome contendo espaços");
+
+        if (cadastrado != null) {
+            verificar(cadastrado.getId() > 0, "Geração de ID com nome contendo espaços");
+        }
+    }
+
+    public static void testarAtualizacaoComNomeVazio(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Guerreiro");
+
+        repository.create(player);
+
+        player.setName("");
+
+        repository.update(player);
+
+        Player atualizado = repository.loadFromId(player.getId());
+
+        verificar(atualizado != null, "Consulta após atualização com nome vazio");
+        verificar(atualizado.getName().equals(""), "Atualização para nome vazio");
+    }
+
+    public static void testarAtualizacaoComNomeNulo(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Guerreiro");
+
+        repository.create(player);
+
+        player.setName(null);
+
+        repository.update(player);
+
+        Player atualizado = repository.loadFromId(player.getId());
+
+        verificar(atualizado != null, "Consulta após atualização com nome nulo");
+        verificar(atualizado.getName() == null, "Atualização para nome nulo");
+    }
+
+    public static void testarConsultasRepetidas(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Explorador");
+
+        repository.create(player);
+
+        int id = player.getId();
+
+        Player primeiraConsulta = repository.loadFromId(id);
+        Player segundaConsulta = repository.loadFromId(id);
+
+        verificar(primeiraConsulta != null, "Primeira consulta repetida");
+        verificar(segundaConsulta != null, "Segunda consulta repetida");
+        verificar(primeiraConsulta.getId() == id, "ID da primeira consulta");
+        verificar(segundaConsulta.getId() == id, "ID da segunda consulta");
+
+        long quantidadeNoCache = repository.getLoadedPlayers().stream().filter(p -> p.getId() == id).count();
+
+        System.out.println("Instâncias encontradas no cache: " + quantidadeNoCache);
+        System.out.println("Primeira consulta é a instância original: " + (primeiraConsulta == player));
+        System.out.println("Segunda consulta é a primeira: " + (segundaConsulta == primeiraConsulta));
+    }
+
+    public static void testarConsultaAposLoadAll(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Paladino");
+
+        repository.create(player);
+
+        repository.loadAll();
+
+        int id = player.getId();
+
+        long quantidadeAnterior = repository.getLoadedPlayers().stream().filter(p -> p.getId() == id).count();
+
+        Player consultado = repository.loadFromId(id);
+
+        long quantidadePosterior = repository.getLoadedPlayers().stream().filter(p -> p.getId() == id).count();
+
+        verificar(consultado != null, "Consulta após loadAll");
+
+        System.out.println("Instâncias antes: " + quantidadeAnterior);
+        System.out.println("Instâncias depois: " + quantidadePosterior);
+    }
+
+    public static void testarLoadAllRepetido(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Cavaleiro");
+        repository.create(player);
+
+        int id = player.getId();
+
+        repository.loadAll();
+
+        long quantidadePrimeira = repository.getLoadedPlayers().stream().filter(p -> p.getId() == id).count();
+
+        Player primeiraInstancia = repository.getLoadedPlayers().stream().filter(p -> p.getId() == id).findFirst().orElse(null);
+
+        repository.loadAll();
+
+        long quantidadeSegunda = repository.getLoadedPlayers().stream().filter(p -> p.getId() == id).count();
+
+        Player segundaInstancia = repository.getLoadedPlayers().stream().filter(p -> p.getId() == id).findFirst().orElse(null);
+
+        verificar(quantidadePrimeira == 1, "Jogador aparece uma vez após o primeiro loadAll");
+        verificar(quantidadeSegunda == 1, "Jogador aparece uma vez após o segundo loadAll");
+        verificar(segundaInstancia != null, "Jogador permanece no cache após loadAll repetido");
+
+        System.out.println("Mesma instância após as chamadas: " + (primeiraInstancia == segundaInstancia));
+    }
+
+    public static void testarExclusaoDeJogadorNaoCarregado(PlayerRepository repository) {
+        Player primeiro = new Player();
+        primeiro.setName("Guerreiro");
+
+        Player segundo = new Player();
+        segundo.setName("Mago");
+
+        repository.create(primeiro);
+        repository.create(segundo);
+
+        verificar(repository.getLoadedPlayer() == segundo, "Segundo jogador está carregado antes da exclusão");
+
+        int idPrimeiro = primeiro.getId();
+
+        repository.delete(primeiro);
+
+        verificar(repository.getLoadedPlayer() == segundo, "Jogador carregado permanece após excluir outro jogador");
+
+        verificar(repository.getLoadedPlayers().stream().noneMatch(p -> p.getId() == idPrimeiro), "Jogador excluído removido do cache");
+
+        verificar(repository.getLoadedPlayers().stream().anyMatch(p -> p.getId() == segundo.getId()), "Outro jogador permanece no cache");
+    }
+
+    public static void testarAlternanciaDeJogadoresCarregados(PlayerRepository repository) {
+        Player primeiro = new Player();
+        primeiro.setName("Guerreiro");
+
+        Player segundo = new Player();
+        segundo.setName("Mago");
+
+        repository.create(primeiro);
+        repository.create(segundo);
+
+        Player primeiroConsultado = repository.loadFromId(primeiro.getId());
+
+        verificar(repository.getLoadedPlayer() == primeiroConsultado, "Primeiro jogador definido como carregado");
+
+        Player segundoConsultado = repository.loadFromId(segundo.getId());
+
+        verificar(repository.getLoadedPlayer() == segundoConsultado, "Segundo jogador definido como carregado");
+
+        verificar(primeiroConsultado != segundoConsultado, "Jogadores consultados são instâncias diferentes");
+
+        verificar(repository.getLoadedPlayers().stream().anyMatch(p -> p.getId() == primeiro.getId()), "Primeiro jogador permanece no cache");
+
+        verificar(repository.getLoadedPlayers().stream().anyMatch(p -> p.getId() == segundo.getId()), "Segundo jogador permanece no cache");
+    }
+
+    public static void testarConsultaAposExclusao(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Paladino");
+
+        repository.create(player);
+
+        int id = player.getId();
+
+        repository.delete(player);
+
+        Player consultado = repository.loadFromId(id);
+
+        verificar(consultado == null, "Consulta retorna null após exclusão");
+
+        verificar(repository.getLoadedPlayer() == null, "Nenhum jogador carregado após consulta do jogador excluído");
+
+        verificar(repository.getLoadedPlayers().stream().noneMatch(p -> p.getId() == id), "Jogador excluído não aparece no cache");
+    }
+
+    public static void testarLoadAllAposExclusao(PlayerRepository repository) {
+        Player primeiro = new Player();
+        primeiro.setName("Guerreiro");
+
+        Player segundo = new Player();
+        segundo.setName("Mago");
+
+        repository.create(primeiro);
+        repository.create(segundo);
+
+        int idPrimeiro = primeiro.getId();
+        int idSegundo = segundo.getId();
+
+        repository.delete(primeiro);
+
+        java.util.List<Player> jogadores = repository.loadAll();
+
+        verificar(jogadores.stream().noneMatch(p -> p.getId() == idPrimeiro), "Jogador excluído não aparece após loadAll");
+
+        verificar(jogadores.stream().anyMatch(p -> p.getId() == idSegundo), "Jogador restante aparece após loadAll");
+
+        verificar(repository.getLoadedPlayers() == jogadores, "Cache atualizado após loadAll");
+
+        verificar(repository.getLoadedPlayer() == jogadores.get(0), "loadedPlayer atualizado após loadAll");
+    }
+    
+    public static void testarConsultaComIdsInvalidos(PlayerRepository repository) {
+        int quantidadeAnterior = repository.getLoadedPlayers().size();
+
+        Player resultadoZero = repository.loadFromId(0);
+
+        verificar(resultadoZero == null, "Consulta com ID zero");
+
+        verificar(repository.getLoadedPlayer() == null, "loadedPlayer após consulta com ID zero");
+
+        Player resultadoNegativo = repository.loadFromId(-1);
+
+        verificar(resultadoNegativo == null, "Consulta com ID negativo");
+
+        verificar(repository.getLoadedPlayer() == null, "loadedPlayer após consulta com ID negativo");
+
+        verificar(repository.getLoadedPlayers().size() == quantidadeAnterior, "Cache preservado após consultas com IDs inválidos");
+    }
+
+    public static void testarAtualizacaoDeJogadorInexistente(PlayerRepository repository) {
+        Player player = new Player();
+        player.setId(Integer.MAX_VALUE);
+        player.setName("Fantasma");
+
+        repository.update(player);
+
+        Player consultado = repository.loadFromId(Integer.MAX_VALUE);
+
+        verificar(consultado == null, "Jogador inexistente não é encontrado após atualização");
+
+        verificar(repository.getLoadedPlayers().stream().noneMatch(p -> p.getId() == Integer.MAX_VALUE), "Jogador inexistente não é adicionado ao cache");
+    }
+
+    public static void testarAtualizacaoDeJogadorCarregado(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Jogador Original");
+
+        repository.create(player);
+
+        player.setName("Jogador Atualizado");
+        repository.update(player);
+
+        verificar(repository.getLoadedPlayer().getName().equals("Jogador Atualizado"), "Instância carregada reflete atualização do nome");
+
+        verificar(repository.getLoadedPlayers().contains(player), "Jogador permanece no cache após atualização");
+
+        Player consultado = repository.loadFromId(player.getId());
+
+        verificar(consultado.getName().equals("Jogador Atualizado"), "Banco contém nome atualizado");
+    }
+
+    public static void testarAtualizacaoDeJogadorNaoCarregado(PlayerRepository repository) {
+        Player player = new Player();
+        player.setName("Jogador Original");
+
+        repository.create(player);
+
+        repository.getLoadedPlayers().clear();
+        repository.getLoadedPlayer();
+
+        player.setName("Jogador Atualizado");
+        repository.update(player);
+
+        verificar(repository.getLoadedPlayers().stream().noneMatch(p -> p.getId() == player.getId()), "Jogador não carregado permanece fora do cache após atualização");
+
+        Player consultado = repository.loadFromId(player.getId());
+
+        verificar(consultado != null, "Jogador encontrado após atualização");
+
+        verificar(consultado.getName().equals("Jogador Atualizado"), "Banco contém nome atualizado do jogador não carregado");
+    }
+
+    public static void testarExclusaoDeJogadorInexistente(PlayerRepository repository) {
+        int quantidadeAnterior = repository.getLoadedPlayers().size();
+        Player jogadorCarregadoAnterior = repository.getLoadedPlayer();
+
+        Player player = new Player();
+        player.setId(Integer.MAX_VALUE);
+        player.setName("Fantasma");
+
+        repository.delete(player);
+
+        verificar(repository.getLoadedPlayers().size() == quantidadeAnterior, "Cache preservado após exclusão de jogador inexistente");
+
+        verificar(repository.getLoadedPlayer() == jogadorCarregadoAnterior, "Jogador carregado preservado após exclusão de jogador inexistente");
+
+        verificar(repository.loadFromId(Integer.MAX_VALUE) == null, "Jogador inexistente continua ausente do banco");
+    }
+
+
+    public static void verificar(boolean resultado, String teste) {
+        if (!resultado) {
+            throw new AssertionError("Falha: " + teste);
+        }
+
+        System.out.println("Aprovado: " + teste);
+    }
+}
