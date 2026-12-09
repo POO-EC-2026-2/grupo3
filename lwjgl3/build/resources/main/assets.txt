@@ -5,6 +5,30 @@ characters/player/Knight/knight_defeated-Sheet.png
 characters/player/Knight/knight_hurt-Sheet.png
 characters/player/Knight/knight_idle.png
 characters/player/Knight/knight_walk-Sheet.png
+characters/player/idle_down_batalhaES.png
+characters/player/idle_down_batalhaMA.png
+characters/player/idle_down_espada.png
+characters/player/idle_down_martelo.png
+characters/player/idle_left_batalhaES.png
+characters/player/idle_left_batalhaMA.png
+characters/player/idle_left_espada.png
+characters/player/idle_left_martelo.png
+characters/player/idle_right_batalhaES.png
+characters/player/idle_right_batalhaMA.png
+characters/player/idle_right_espada.png
+characters/player/idle_right_martelo.png
+characters/player/idle_up_batalhaES.png
+characters/player/idle_up_batalhaMA.png
+characters/player/idle_up_espada.png
+characters/player/idle_up_martelo.png
+characters/player/run_down_espada.png
+characters/player/run_down_martelo.png
+characters/player/run_left_espada.png
+characters/player/run_left_martelo.png
+characters/player/run_right_espada.png
+characters/player/run_right_martelo.png
+characters/player/run_up_espada.png
+characters/player/run_up_martelo.png
 combate/MISS.png
 combate/ataqueespada1.png
 combate/ataqueespada2.png
@@ -19,7 +43,33 @@ combate/burn.png
 combate/poison.png
 combate/stun.png
 data/rpg.db
+enemies/banshee/Banshee_idle.png
+enemies/banshee/Banshee_surgimento.png
+enemies/banshee/banshee_death.png
+enemies/beholder/beholder_death.png
+enemies/beholder/beholder_dormindo.png
+enemies/beholder/beholder_idle.png
+enemies/caveira de fogo/caveira_fogo_death.png
+enemies/caveira de fogo/caveira_fogo_idle.png
+enemies/dragão/flying_dragon-red.png
+enemies/elemental de fogo/elemental_fogo_death.png
+enemies/elemental de fogo/elemental_fogo_idle.png
 enemies/esqueleto/Skeleton_1-NoOutline.png
+enemies/esqueleto/esqueleto_death.png
+enemies/esqueleto/esqueleto_idle.png
+enemies/ghoul/Ghoul_Big_Down_Idle-Sheet6.png
+enemies/ghoul/Ghoul_Big_Down_Walk-Sheet8.png
+enemies/ghoul/Ghoul_Big_Side-left_First-Death-Sheet7.png
+enemies/ghoul/Ghoul_Big_Side-left_Idle-Sheet6.png
+enemies/ghoul/Ghoul_Big_Side-left_Walk-Sheet8.png
+enemies/ghoul/Ghoul_Big_Side_First-Death-Sheet7.png
+enemies/ghoul/Ghoul_Big_Side_Idle-Sheet6.png
+enemies/ghoul/Ghoul_Big_Side_Walk-Sheet8.png
+enemies/ghoul/Ghoul_Big_Up_Idle-Sheet6.png
+enemies/ghoul/Ghoul_Big_Up_Walk-Sheet8.png
+enemies/mimic/mimic_attack.png
+enemies/mimic/mimic_death.png
+enemies/mimic/mimic_idle.png
 enemies/zombie/Gif/Zombie_Small_Down_First-Attack.gif
 enemies/zombie/Gif/Zombie_Small_Down_Idle.gif
 enemies/zombie/Gif/Zombie_Small_Down_Second-Attack.gif
@@ -492,6 +542,7 @@ maps/Mapas/TheDepthsBoss.tmx
 maps/Mapas/UndeadCripty-room1.tmx
 maps/Mapas/UndeadCripty-room2.tmx
 maps/Mapas/UndeadCrypt-HALL1.tmx
+maps/Mapas/espantalho_tutorial.tsx
 maps/TileSet.tsx
 maps/TileSets/Aurora Tileset.tsx
 maps/TileSets/Bones_shadow1_1.tsx
@@ -599,6 +650,8 @@ musicas/depths.mp3
 musicas/dragon_cave.mp3
 musicas/exterior.mp3
 sons/acerto.ogg
+tutorial/Corvo_tutorial.png
+tutorial/espantalho_tutorial.png
 ui/font-list.fnt
 ui/font-subtitle.fnt
 ui/font-window.fnt

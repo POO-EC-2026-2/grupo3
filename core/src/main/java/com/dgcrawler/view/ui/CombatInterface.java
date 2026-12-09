@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -17,8 +18,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
 import com.dgcrawler.backend.model.Habilidade;
 
@@ -40,6 +41,11 @@ public class CombatInterface {
     private Texture texturaVazio;
     private Texture texturaInventario;
 
+    // Ícones usados no painel de detalhes das habilidades.
+    private Texture texturaEfeitoBurn;
+    private Texture texturaEfeitoPoison;
+    private Texture texturaEfeitoStun;
+
     private Sound somAcerto;
 
     private BarraSegmentada barraHp;
@@ -51,8 +57,12 @@ public class CombatInterface {
     private final boolean[] inimigosVivos = new boolean[3];
 
     private final TextButton[] botoesHabilidades = new TextButton[4];
+    private final Habilidade[] habilidadesAtuais = new Habilidade[4];
 
     private final Table painelHabilidades = new Table();
+    private final Table painelDetalhesHabilidade = new Table();
+
+    private Label.LabelStyle estiloDetalhes;
 
     private Image imagemInventario;
     private TextButton botaoFecharInventario;
@@ -138,9 +148,24 @@ public class CombatInterface {
             Texture.TextureFilter.Nearest
         );
 
+        // Estes são os mesmos ícones de status utilizados no jogo.
+        texturaEfeitoBurn = carregarIconeEfeito("combate/burn.png");
+        texturaEfeitoPoison = carregarIconeEfeito("combate/poison.png");
+        texturaEfeitoStun = carregarIconeEfeito("combate/stun.png");
+
+        // Mantém intacta a integração de áudio já existente.
         somAcerto = Gdx.audio.newSound(
             Gdx.files.internal("sons/acerto.ogg")
         );
+    }
+
+    private Texture carregarIconeEfeito(String caminho) {
+        Texture textura = new Texture(Gdx.files.internal(caminho));
+        textura.setFilter(
+            Texture.TextureFilter.Nearest,
+            Texture.TextureFilter.Nearest
+        );
+        return textura;
     }
 
     public void tocarSomAcerto() {
@@ -358,7 +383,6 @@ public class CombatInterface {
             indicador.padTop(8);
             indicador.padLeft(10);
             indicador.padRight(10);
-
             indicador.padBottom(14);
 
             indicador.addListener(new ClickListener() {
@@ -435,6 +459,8 @@ public class CombatInterface {
 
         painelHabilidades.row();
 
+        estiloDetalhes = new Label.LabelStyle(font, Color.WHITE);
+
         for (int i = 0; i < botoesHabilidades.length; i++) {
 
             final int indice = i;
@@ -449,12 +475,40 @@ public class CombatInterface {
             botao.addListener(new ClickListener() {
 
                 @Override
+                public void enter(
+                    InputEvent event,
+                    float x,
+                    float y,
+                    int pointer,
+                    Actor fromActor
+                ) {
+                    // pointer == -1 representa a movimentação do mouse.
+                    if (pointer == -1) {
+                        mostrarDetalhesHabilidade(indice);
+                    }
+                }
+
+                @Override
+                public void exit(
+                    InputEvent event,
+                    float x,
+                    float y,
+                    int pointer,
+                    Actor toActor
+                ) {
+                    if (pointer == -1) {
+                        ocultarDetalhesHabilidade();
+                    }
+                }
+
+                @Override
                 public void clicked(InputEvent event, float x, float y) {
 
                     if (botao.isDisabled()) {
                         return;
                     }
 
+                    ocultarDetalhesHabilidade();
                     painelHabilidades.setVisible(false);
                     tocarSomAcerto();
 
@@ -493,8 +547,130 @@ public class CombatInterface {
             .padTop(5);
 
         painelHabilidades.setVisible(false);
-
         stage.addActor(painelHabilidades);
+
+        criarPainelDetalhesHabilidade(fundo);
+    }
+
+    private void criarPainelDetalhesHabilidade(TextureRegionDrawable fundo) {
+
+        painelDetalhesHabilidade.setBackground(fundo);
+        painelDetalhesHabilidade.setSize(180, 190);
+        painelDetalhesHabilidade.setPosition(450, 145);
+        painelDetalhesHabilidade.top().left().pad(9);
+        painelDetalhesHabilidade.setTouchable(Touchable.disabled);
+        painelDetalhesHabilidade.setVisible(false);
+
+        // É adicionado depois do painel de habilidades para ficar desenhado à frente.
+        stage.addActor(painelDetalhesHabilidade);
+    }
+
+    private void mostrarDetalhesHabilidade(int indice) {
+
+        if (indice < 0 || indice >= habilidadesAtuais.length) {
+            return;
+        }
+
+        Habilidade habilidade = habilidadesAtuais[indice];
+
+        if (habilidade == null || !painelHabilidades.isVisible()) {
+            ocultarDetalhesHabilidade();
+            return;
+        }
+
+        painelDetalhesHabilidade.clearChildren();
+
+        painelDetalhesHabilidade.add()
+            .width(162)
+            .left()
+            .padBottom(7);
+        painelDetalhesHabilidade.row();
+
+        adicionarLinhaDetalhe("Dano: " + habilidade.getDano());
+        adicionarLinhaDetalhe("Custo: " + habilidade.getCusto() + " STM");
+
+        String tipo = habilidade.getTipo();
+        if (tipo != null && !tipo.isBlank()) {
+            adicionarLinhaDetalhe("Tipo: " + tipo);
+        }
+
+        boolean possuiEfeito = false;
+
+        if (habilidade.isBurn()) {
+            adicionarEfeitoDetalhe(texturaEfeitoBurn, "Queimadura");
+            possuiEfeito = true;
+        }
+
+        if (habilidade.isPoison()) {
+            adicionarEfeitoDetalhe(texturaEfeitoPoison, "Veneno");
+            possuiEfeito = true;
+        }
+
+        if (habilidade.isStun()) {
+            adicionarEfeitoDetalhe(texturaEfeitoStun, "Atordoamento");
+            possuiEfeito = true;
+        }
+
+        if (habilidade.isLifesteal()) {
+            adicionarLinhaDetalhe("Roubo de vida");
+            possuiEfeito = true;
+        }
+
+        if (habilidade.isStmSteal()) {
+            adicionarLinhaDetalhe("Roubo de STM");
+            possuiEfeito = true;
+        }
+
+        if (!possuiEfeito) {
+            adicionarLinhaDetalhe("Sem efeitos adicionais");
+        }
+
+        painelDetalhesHabilidade.setVisible(true);
+        painelDetalhesHabilidade.toFront();
+    }
+
+    private void adicionarLinhaDetalhe(String texto) {
+
+        Label linha = new Label(texto, estiloDetalhes);
+        linha.setWrap(true);
+        linha.setAlignment(Align.left);
+
+        painelDetalhesHabilidade.add(linha)
+            .width(162)
+            .left()
+            .padBottom(5);
+        painelDetalhesHabilidade.row();
+    }
+
+    private void adicionarEfeitoDetalhe(Texture textura, String nome) {
+
+        Table linha = new Table();
+        linha.left();
+        linha.setTouchable(Touchable.disabled);
+
+        Image icone = new Image(criarDrawable(textura));
+        icone.setSize(16, 16);
+
+        Label texto = new Label(nome, estiloDetalhes);
+        texto.setWrap(true);
+
+        linha.add(icone)
+            .size(16, 16)
+            .padRight(6)
+            .left();
+        linha.add(texto)
+            .width(138)
+            .left();
+
+        painelDetalhesHabilidade.add(linha)
+            .width(162)
+            .left()
+            .padBottom(5);
+        painelDetalhesHabilidade.row();
+    }
+
+    private void ocultarDetalhesHabilidade() {
+        painelDetalhesHabilidade.setVisible(false);
     }
 
     private void abrirPainelHabilidades() {
@@ -505,10 +681,12 @@ public class CombatInterface {
             onSkill.run();
         }
 
+        ocultarDetalhesHabilidade();
         painelHabilidades.setVisible(true);
     }
 
     public void fecharPainelHabilidades() {
+        ocultarDetalhesHabilidade();
         painelHabilidades.setVisible(false);
     }
 
@@ -922,6 +1100,7 @@ public class CombatInterface {
 
             if (i >= habilidades.size()) {
 
+                habilidadesAtuais[i] = null;
                 botao.setVisible(false);
                 botao.setDisabled(true);
 
@@ -929,6 +1108,7 @@ public class CombatInterface {
             }
 
             Habilidade habilidade = habilidades.get(i);
+            habilidadesAtuais[i] = habilidade;
 
             botao.setVisible(true);
 
@@ -942,10 +1122,19 @@ public class CombatInterface {
                 stmAtual < habilidade.getCusto()
             );
         }
+
+        // Se a lista mudou enquanto o cursor estava sobre um botão, atualiza
+        // os dados exibidos para não deixar informações antigas na tela.
+        if (painelDetalhesHabilidade.isVisible()) {
+            ocultarDetalhesHabilidade();
+        }
     }
 
     public void setVisible(boolean visible) {
         stage.getRoot().setVisible(visible);
+        if (!visible) {
+            ocultarDetalhesHabilidade();
+        }
     }
 
     public void render(float delta) {
@@ -979,6 +1168,18 @@ public class CombatInterface {
 
         if (texturaMarcador != null) {
             texturaMarcador.dispose();
+        }
+
+        if (texturaEfeitoBurn != null) {
+            texturaEfeitoBurn.dispose();
+        }
+
+        if (texturaEfeitoPoison != null) {
+            texturaEfeitoPoison.dispose();
+        }
+
+        if (texturaEfeitoStun != null) {
+            texturaEfeitoStun.dispose();
         }
 
         if (somAcerto != null) {

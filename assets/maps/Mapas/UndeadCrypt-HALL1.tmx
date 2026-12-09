@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="25" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="5">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="25" tilewidth="16" tileheight="16" infinite="0" nextlayerid="8" nextobjectid="11">
  <tileset firstgid="1" source="../TileSets/tileset_fundo_transparente (1).tsx"/>
  <tileset firstgid="641" source="../TileSets/decorative.tsx"/>
  <layer id="1" name="Camada de Blocos 1" width="60" height="25">
@@ -111,6 +111,30 @@
    <properties>
     <property name="transicao" value="UndeadCrypt-room2"/>
    </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="SpawnInimigos">
+  <object id="5" x="207.576" y="152.062">
+   <properties>
+    <property name="spawnId" value="esqueleto_03"/>
+    <property name="tipo" value="esqueleto"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="10" x="877.5" y="218.5">
+   <properties>
+    <property name="spawnInimigo" value="mimic_01"/>
+    <property name="tipo" value="mimic"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="6" name="Pathing">
+  <object id="9" x="203.553" y="156.889">
+   <properties>
+    <property name="spawnId" value="esqueleto_03"/>
+   </properties>
+   <polyline points="0,0 -93.3289,1.60912 -92.5243,124.707 695.139,118.27 677.439,-1.60912 16.0912,0.804559"/>
   </object>
  </objectgroup>
 </map>

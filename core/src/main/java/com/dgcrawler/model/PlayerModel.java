@@ -16,7 +16,7 @@ public class PlayerModel {
     private float velocidade;
     private float raioColisao;
 
-    private boolean olhandoParaDireita;
+    private PlayerDirecao direcao;
 
     public PlayerModel() {
 
@@ -26,7 +26,7 @@ public class PlayerModel {
         this.velocidade = VELOCIDADE_PADRAO;
         this.raioColisao = RAIO_COLISAO_PADRAO;
 
-        this.olhandoParaDireita = false;
+        this.direcao = PlayerDirecao.DOWN;
     }
 
     public float getX() {
@@ -72,12 +72,26 @@ public class PlayerModel {
         this.raioColisao = raioColisao;
     }
 
-    public boolean isOlhandoParaDireita() {
-        return olhandoParaDireita;
+    public PlayerDirecao getDirecao() {
+        return direcao;
     }
 
+    public void setDirecao(PlayerDirecao direcao) {
+        if (direcao != null) {
+            this.direcao = direcao;
+        }
+    }
+
+    /** Mantido para compatibilidade com código antigo que só usa esquerda/direita. */
+    public boolean isOlhandoParaDireita() {
+        return direcao == PlayerDirecao.RIGHT;
+    }
+
+    /** Mantido para compatibilidade com código antigo que só usa esquerda/direita. */
     public void setOlhandoParaDireita(boolean olhandoParaDireita) {
-        this.olhandoParaDireita = olhandoParaDireita;
+        this.direcao = olhandoParaDireita
+            ? PlayerDirecao.RIGHT
+            : PlayerDirecao.LEFT;
     }
 }
 

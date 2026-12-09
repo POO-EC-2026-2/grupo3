@@ -23,9 +23,9 @@ public class CombatModel {
             );
         }
 
-        if (inimigos == null || inimigos.isEmpty() || inimigos.size() > 2) {
+        if (inimigos == null || inimigos.isEmpty() || inimigos.size() > 3) {
             throw new IllegalArgumentException(
-                "O combate precisa ter um ou dois inimigos."
+                "O combate precisa ter entre um e três inimigos."
             );
         }
 

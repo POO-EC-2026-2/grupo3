@@ -17,7 +17,7 @@ import java.util.Locale;
 
 public class MapRenderer {
 
-    private static final String[] Mapas = {
+    private static final String[] MAPAS = {
         "maps/Mapas/Exterior1.tmx",
         "maps/Mapas/Exterior2.tmx",
         "maps/Mapas/UndeadCripty-room1.tmx",
@@ -31,7 +31,7 @@ public class MapRenderer {
         "maps/Mapas/DragonBossArena.tmx"
     };
 
-    // Opcional: defina uma música por índice de mapa ou deixe null para parar fora da área definida.
+    // Música associada a cada mapa. Integração de áudio preservada.
     private static final String[] MUSICAS_MAPAS = {
         "musicas/exterior.mp3",
         "musicas/exterior.mp3",
@@ -67,14 +67,25 @@ public class MapRenderer {
     private static final String NOME_CAMADA_TRANSICAO = "Transição";
     private static final String NOME_CAMADA_SPAWN = "SpawnInimigos";
     private static final String NOME_CAMADA_PATHING = "Pathing";
+    private static final String NOME_CAMADA_FOGUEIRAS = "Fogueiras";
+    private static final String NOME_CAMADA_TUTORIAL = "Tutorial";
+
+    // Propriedades personalizadas do objeto no Tiled (todas em minúsculas).
+    private static final String PROPRIEDADE_NOME_TUTORIAL = "nome";
+    private static final String PROPRIEDADE_TIPO_TUTORIAL = "tipo";
+    private static final String VALOR_NOME_ESPANTALHO = "espantalho";
+    private static final String VALOR_TIPO_TUTORIAL = "tutorial";
 
     private TiledMap mapa;
     private OrthogonalTiledMapRenderer renderizadorMapa;
     private MapLayer camadaColisoes;
     private MapLayer camadaSpawnInimigos;
     private Array<Rectangle> colisoes = new Array<>();
+    private Array<Rectangle> fogueiras = new Array<>();
     private Array<RectangleMapObject> transicoes = new Array<>();
     private MapLayer camadaPathing;
+
+    private Rectangle areaEspantalhoTutorial;
 
     private static Music musicaAtual;
     private static String caminhoMusicaAtual;
@@ -83,11 +94,6 @@ public class MapRenderer {
     private float larguraMapa;
     private float alturaMapa;
     private int mapaAtual = 0;
-
-    public MapRenderer() {
-        carregarMapa(Mapas[0]);
-        tocarMusicaDoMapa(0);
-    }
 
     public static final float[] ENTRADA_X = {
         127f, 65f, 153f, 83f, 84f, 184f, 70f, 76f, 72f, 499f, 320f
@@ -102,20 +108,27 @@ public class MapRenderer {
         236f, 187f, 375f, 221f, 254f, 372f, 252f, 329f, 181f, 189f, 0f
     };
 
+    public MapRenderer() {
+        carregarMapa(MAPAS[0]);
+        tocarMusicaDoMapa(0);
+    }
+
     private void tocarMusicaDoMapa(int indiceMapa) {
         String caminhoDesejado = MUSICA_PADRAO;
 
-        if (indiceMapa >= 0 && indiceMapa < MUSICAS_MAPAS.length && MUSICAS_MAPAS[indiceMapa] != null) {
+        if (indiceMapa >= 0
+            && indiceMapa < MUSICAS_MAPAS.length
+            && MUSICAS_MAPAS[indiceMapa] != null) {
             caminhoDesejado = MUSICAS_MAPAS[indiceMapa];
         }
 
-        // Se o mapa não tiver música própria (fora da área Crypt), para a música atual.
+        // Se o mapa não tiver música própria, para a música atual.
         if (caminhoDesejado == null || caminhoDesejado.isBlank()) {
             pararMusica();
             return;
         }
 
-        // Se o próximo mapa já usa exatamente a mesma música, não precisa reiniciar.
+        // Não reinicia a música quando dois mapas consecutivos usam o mesmo arquivo.
         if (caminhoDesejado.equals(caminhoMusicaAtual) && musicaAtual != null) {
             if (!musicaAtual.isPlaying()) {
                 musicaAtual.play();
@@ -155,13 +168,13 @@ public class MapRenderer {
     }
 
     private void carregarMapa(String caminhoMapa) {
-
         mapa = new TmxMapLoader().load(caminhoMapa);
-
         renderizadorMapa = new OrthogonalTiledMapRenderer(mapa);
 
         colisoes.clear();
         transicoes.clear();
+        fogueiras.clear();
+        areaEspantalhoTutorial = null;
 
         camadaColisoes = mapa.getLayers().get(NOME_CAMADA_COLISOES);
 
@@ -172,12 +185,8 @@ public class MapRenderer {
         }
 
         for (MapObject objeto : camadaColisoes.getObjects()) {
-
             if (objeto instanceof RectangleMapObject) {
-
-                Rectangle retangulo =
-                    ((RectangleMapObject) objeto).getRectangle();
-
+                Rectangle retangulo = ((RectangleMapObject) objeto).getRectangle();
                 colisoes.add(retangulo);
             }
         }
@@ -185,45 +194,51 @@ public class MapRenderer {
         camadaPathing = mapa.getLayers().get(NOME_CAMADA_PATHING);
         camadaSpawnInimigos = mapa.getLayers().get(NOME_CAMADA_SPAWN);
 
-        MapLayer camadaTransicoes =
-            mapa.getLayers().get(NOME_CAMADA_TRANSICOES);
+        // A camada de fogueiras é opcional.
+        MapLayer camadaFogueiras = mapa.getLayers().get(NOME_CAMADA_FOGUEIRAS);
+        if (camadaFogueiras != null) {
+            for (MapObject objeto : camadaFogueiras.getObjects()) {
+                if (objeto instanceof RectangleMapObject) {
+                    fogueiras.add(((RectangleMapObject) objeto).getRectangle());
+                }
+            }
+        }
 
+        carregarAreaEspantalhoTutorial();
+
+        // Alguns mapas usam "Transições" e outros usam "Transição".
+        MapLayer camadaTransicoes = mapa.getLayers().get(NOME_CAMADA_TRANSICOES);
         if (camadaTransicoes == null) {
             camadaTransicoes = mapa.getLayers().get(NOME_CAMADA_TRANSICAO);
         }
-
         if (camadaTransicoes == null) {
             camadaTransicoes = mapa.getLayers().get("Transicoes");
         }
 
         if (camadaTransicoes != null) {
-
             for (MapObject objeto : camadaTransicoes.getObjects()) {
-
                 if (objeto instanceof RectangleMapObject) {
-
                     transicoes.add((RectangleMapObject) objeto);
                 }
             }
-
         } else {
-
             System.out.println(
                 "[MAPA] Camada de transições não encontrada: " + caminhoMapa
             );
         }
 
-        int larguraEmTiles =
-            mapa.getProperties().get("width", Integer.class);
+        // Atualiza as dimensões do mapa atual.
+        Integer larguraEmTiles = mapa.getProperties().get("width", Integer.class);
+        Integer alturaEmTiles = mapa.getProperties().get("height", Integer.class);
+        Integer larguraTile = mapa.getProperties().get("tilewidth", Integer.class);
+        Integer alturaTile = mapa.getProperties().get("tileheight", Integer.class);
 
-        int alturaEmTiles =
-            mapa.getProperties().get("height", Integer.class);
-
-        int larguraTile =
-            mapa.getProperties().get("tilewidth", Integer.class);
-
-        int alturaTile =
-            mapa.getProperties().get("tileheight", Integer.class);
+        if (larguraEmTiles == null || alturaEmTiles == null
+            || larguraTile == null || alturaTile == null) {
+            throw new IllegalStateException(
+                "As dimensões do mapa estão incompletas: " + caminhoMapa
+            );
+        }
 
         larguraMapa = larguraEmTiles * larguraTile;
         alturaMapa = alturaEmTiles * alturaTile;
@@ -231,25 +246,77 @@ public class MapRenderer {
         System.out.println(
             "[MAPA] Carregado: " + caminhoMapa
                 + " | Transições: " + transicoes.size
+                + " | Área do espantalho: "
+                + (areaEspantalhoTutorial == null ? "não configurada" : "configurada")
         );
     }
 
+    private void carregarAreaEspantalhoTutorial() {
+        MapLayer camadaTutorial = mapa.getLayers().get(NOME_CAMADA_TUTORIAL);
+
+        if (camadaTutorial == null) {
+            System.out.println("[TUTORIAL] Camada Tutorial não encontrada neste mapa.");
+            return;
+        }
+
+        for (MapObject objeto : camadaTutorial.getObjects()) {
+            if (!(objeto instanceof RectangleMapObject)) {
+                continue;
+            }
+
+            String nome = objeto.getProperties().get(
+                PROPRIEDADE_NOME_TUTORIAL,
+                String.class
+            );
+
+            String tipo = objeto.getProperties().get(
+                PROPRIEDADE_TIPO_TUTORIAL,
+                String.class
+            );
+
+            if (VALOR_NOME_ESPANTALHO.equals(normalizarCampoTiled(nome))
+                && VALOR_TIPO_TUTORIAL.equals(normalizarCampoTiled(tipo))) {
+
+                areaEspantalhoTutorial = new Rectangle(
+                    ((RectangleMapObject) objeto).getRectangle()
+                );
+
+                System.out.println(
+                    "[TUTORIAL] Área do espantalho encontrada. nome="
+                        + nome + " | tipo=" + tipo
+                );
+                return;
+            }
+        }
+
+        System.out.println(
+            "[TUTORIAL] Camada Tutorial encontrada, mas nenhum retângulo possui "
+                + "as propriedades nome=espantalho e tipo=tutorial."
+        );
+    }
+
+    private String normalizarCampoTiled(String valor) {
+        return valor == null
+            ? ""
+            : valor.trim().toLowerCase(Locale.ROOT);
+    }
+
     public int verificarTransicao(Rectangle hitboxJogador) {
+        if (hitboxJogador == null) {
+            return -1;
+        }
 
         for (RectangleMapObject obj : transicoes) {
-
             if (!hitboxJogador.overlaps(obj.getRectangle())) {
                 continue;
             }
 
             Object propriedade = obj.getProperties().get("transicao");
-
             if (propriedade == null) {
                 continue;
             }
 
             int indiceDestino = localizarMapaDestino(propriedade.toString());
-
             if (indiceDestino >= 0) {
                 System.out.println(
                     "[TRANSIÇÃO] Destino encontrado: "
@@ -258,16 +325,13 @@ public class MapRenderer {
                 return indiceDestino;
             }
 
-            System.out.println(
-                "[TRANSIÇÃO] Destino não reconhecido: " + propriedade
-            );
+            System.out.println("[TRANSIÇÃO] Destino não reconhecido: " + propriedade);
         }
 
         return -1;
     }
 
     private int localizarMapaDestino(String valorPropriedade) {
-
         if (valorPropriedade == null || valorPropriedade.isBlank()) {
             return -1;
         }
@@ -279,11 +343,9 @@ public class MapRenderer {
             String propriedade = normalizarIdentificador(
                 destino.substring(0, separador)
             );
-
             if (!"destino".equals(propriedade)) {
                 return -1;
             }
-
             destino = destino.substring(separador + 1).trim();
         }
 
@@ -299,21 +361,16 @@ public class MapRenderer {
             case "undeadcriptyhall":
             case "undeadcrypthall":
                 return 3;
-
             case "thedepthsroom1":
             case "thedephts1":
                 return 5;
-
             case "thedepths4":
                 return 8;
-
             case "thedragonscave1":
             case "dragoncave1":
                 return 9;
-
             case "dragonboss":
                 return 10;
-
             default:
                 return -1;
         }
@@ -326,26 +383,55 @@ public class MapRenderer {
     }
 
     public boolean estaSobreTransicao(Rectangle hitboxJogador) {
+        if (hitboxJogador == null) {
+            return false;
+        }
 
         for (RectangleMapObject transicao : transicoes) {
             if (hitboxJogador.overlaps(transicao.getRectangle())) {
                 return true;
             }
         }
-
         return false;
+    }
+
+    /** Verifica se a hitbox do jogador está sobre uma área de fogueira. */
+    public boolean estaSobreFogueira(Rectangle hitboxJogador) {
+        if (hitboxJogador == null) {
+            return false;
+        }
+
+        for (Rectangle fogueira : fogueiras) {
+            if (hitboxJogador.overlaps(fogueira)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean estaSobreEspantalhoTutorial(Rectangle hitboxJogador) {
+        return hitboxJogador != null
+            && areaEspantalhoTutorial != null
+            && hitboxJogador.overlaps(areaEspantalhoTutorial);
+    }
+
+    public Rectangle getAreaEspantalhoTutorial() {
+        return areaEspantalhoTutorial == null
+            ? null
+            : new Rectangle(areaEspantalhoTutorial);
     }
 
     public int getIndiceMapaAtual() {
         return mapaAtual;
     }
 
-    public void trocarParaMapa(int indiceDestino) {
+    public String getIdMapaAtual() {
+        return IDS_MAPAS[mapaAtual];
+    }
 
-        if (indiceDestino < 0 || indiceDestino >= Mapas.length) {
-            System.out.println(
-                "[MAPA] Índice de destino inválido: " + indiceDestino
-            );
+    public void trocarParaMapa(int indiceDestino) {
+        if (indiceDestino < 0 || indiceDestino >= MAPAS.length) {
+            System.out.println("[MAPA] Índice de destino inválido: " + indiceDestino);
             return;
         }
 
@@ -353,12 +439,16 @@ public class MapRenderer {
             return;
         }
 
-        trocarMapa(Mapas[indiceDestino]);
+        trocarMapa(MAPAS[indiceDestino]);
         mapaAtual = indiceDestino;
         tocarMusicaDoMapa(mapaAtual);
     }
 
     public boolean verificarColisao(Rectangle hitboxJogador) {
+        if (hitboxJogador == null) {
+            return false;
+        }
+
         for (Rectangle parede : colisoes) {
             if (hitboxJogador.overlaps(parede)) {
                 return true;
@@ -368,9 +458,9 @@ public class MapRenderer {
     }
 
     public void avancarMapa() {
-        if (mapaAtual + 1 < Mapas.length) {
+        if (mapaAtual + 1 < MAPAS.length) {
             mapaAtual++;
-            trocarMapa(Mapas[mapaAtual]);
+            trocarMapa(MAPAS[mapaAtual]);
             tocarMusicaDoMapa(mapaAtual);
         }
     }
@@ -378,14 +468,18 @@ public class MapRenderer {
     public void voltarMapa() {
         if (mapaAtual - 1 >= 0) {
             mapaAtual--;
-            trocarMapa(Mapas[mapaAtual]);
+            trocarMapa(MAPAS[mapaAtual]);
             tocarMusicaDoMapa(mapaAtual);
         }
     }
 
     private void trocarMapa(String caminho) {
-        if (mapa != null) mapa.dispose();
-        if (renderizadorMapa != null) renderizadorMapa.dispose();
+        if (mapa != null) {
+            mapa.dispose();
+        }
+        if (renderizadorMapa != null) {
+            renderizadorMapa.dispose();
+        }
         carregarMapa(caminho);
     }
 
@@ -400,7 +494,13 @@ public class MapRenderer {
         float larguraTotal = larguraVisivel + (margem * 2f);
         float alturaTotal = alturaVisivel + (margem * 2f);
 
-        renderizadorMapa.setView(camera.combined, x, y, larguraTotal, alturaTotal);
+        renderizadorMapa.setView(
+            camera.combined,
+            x,
+            y,
+            larguraTotal,
+            alturaTotal
+        );
         renderizadorMapa.render();
     }
 
@@ -409,17 +509,15 @@ public class MapRenderer {
     }
 
     public MapObjects getObjetosSpawn() {
-        if (camadaSpawnInimigos == null) {
-            return new MapObjects();
-        }
-        return camadaSpawnInimigos.getObjects();
+        return camadaSpawnInimigos == null
+            ? new MapObjects()
+            : camadaSpawnInimigos.getObjects();
     }
 
     public MapObjects getObjetosPathing() {
-        if (camadaPathing == null) {
-            return new MapObjects();
-        }
-        return camadaPathing.getObjects();
+        return camadaPathing == null
+            ? new MapObjects()
+            : camadaPathing.getObjects();
     }
 
     public float getLarguraMapa() {
@@ -431,13 +529,13 @@ public class MapRenderer {
     }
 
     public void dispose() {
+        pararMusica();
 
         pararMusica();
 
         if (renderizadorMapa != null) {
             renderizadorMapa.dispose();
         }
-
         if (mapa != null) {
             mapa.dispose();
         }
