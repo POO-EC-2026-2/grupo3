@@ -1,6 +1,7 @@
 package com.dgcrawler.view.ui;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -39,12 +40,15 @@ public class CombatInterface {
     private Texture texturaVazio;
     private Texture texturaInventario;
 
+    private Sound somAcerto;
+
     private BarraSegmentada barraHp;
     private BarraSegmentada barraStm;
 
     private final Label[] nomesInimigos = new Label[3];
     private final BarraSegmentada[] barrasInimigos = new BarraSegmentada[3];
     private final Table[] indicadoresInimigos = new Table[3];
+    private final boolean[] inimigosVivos = new boolean[3];
 
     private final TextButton[] botoesHabilidades = new TextButton[4];
 
@@ -84,7 +88,7 @@ public class CombatInterface {
     private final Runnable onAttack;
     private final Runnable onSkill;
     private final Runnable onInventory;
-    private final boolean[] inimigosVivos = new boolean[3];
+
 
     public CombatInterface(
         Runnable onAttack,
@@ -134,6 +138,16 @@ public class CombatInterface {
             Texture.TextureFilter.Nearest,
             Texture.TextureFilter.Nearest
         );
+
+        somAcerto = Gdx.audio.newSound(
+            Gdx.files.internal("sons/acerto.ogg")
+        );
+    }
+
+    public void tocarSomAcerto() {
+        if (somAcerto != null) {
+            somAcerto.play();
+        }
     }
 
     private Texture criarTextura(Color cor) {
@@ -250,7 +264,12 @@ public class CombatInterface {
         TextButton ataque = criarBotao(
             "ATAQUE",
             buttonStyle,
-            onAttack
+            () -> {
+                tocarSomAcerto();
+                if (onAttack != null) {
+                    onAttack.run();
+                }
+            }
         );
 
         TextButton habilidade = criarBotao(
@@ -355,6 +374,7 @@ public class CombatInterface {
                     alvoSelecionado = indice;
 
                     setSelecaoAlvoAtiva(false);
+                    tocarSomAcerto();
 
                     if (onTargetSelected != null) {
                         onTargetSelected.accept(indice);
@@ -437,6 +457,7 @@ public class CombatInterface {
                     }
 
                     painelHabilidades.setVisible(false);
+                    tocarSomAcerto();
 
                     if (onSkillSelected != null) {
                         onSkillSelected.accept(indice);
@@ -790,7 +811,7 @@ public class CombatInterface {
         int hpMax
     ) {
 
-        if (indice < 0 || indice >= 3) {
+        if (indice < 0 || indice >= indicadoresInimigos.length) {
             return;
         }
 
@@ -861,7 +882,7 @@ public class CombatInterface {
 
         selecaoAlvoAtiva = ativa;
 
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < indicadoresInimigos.length; i++) {
 
             if (indicadoresInimigos[i] == null) {
                 continue;
@@ -886,7 +907,7 @@ public class CombatInterface {
 
         alvoSelecionado = indice;
 
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < indicadoresInimigos.length; i++) {
             atualizarCorIndicador(i);
         }
     }
@@ -959,6 +980,10 @@ public class CombatInterface {
 
         if (texturaMarcador != null) {
             texturaMarcador.dispose();
+        }
+
+        if (somAcerto != null) {
+            somAcerto.dispose();
         }
     }
 

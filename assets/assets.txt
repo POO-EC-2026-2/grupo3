@@ -634,6 +634,13 @@ maps/ambiente.tmx
 maps/mainlevbuild01.tsx
 maps/teste.tmx
 maps/tl_dungeon.tsx
+musicas/boss.mp3
+musicas/boss2.mp3
+musicas/crypt.mp3
+musicas/depths.mp3
+musicas/dragon_cave.mp3
+musicas/exterior.mp3
+sons/acerto.ogg
 ui/font-list.fnt
 ui/font-subtitle.fnt
 ui/font-window.fnt
