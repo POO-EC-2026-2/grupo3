@@ -287,6 +287,7 @@ public class ExplorationScreen extends ScreenAdapter {
 
         if (jogadorCombate.getHp() <= 0) {
             game.setScreen(new DeathScreen(game));
+            MapRenderer.pararMusica();
             return;
         }
 

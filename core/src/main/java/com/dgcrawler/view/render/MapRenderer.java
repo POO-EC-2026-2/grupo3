@@ -76,8 +76,8 @@ public class MapRenderer {
     private Array<RectangleMapObject> transicoes = new Array<>();
     private MapLayer camadaPathing;
 
-    private Music musicaAtual;
-    private String caminhoMusicaAtual;
+    private static Music musicaAtual;
+    private static String caminhoMusicaAtual;
     private float volumeMusica = 0.5f;
 
     private float larguraMapa;
@@ -138,7 +138,7 @@ public class MapRenderer {
         caminhoMusicaAtual = caminhoDesejado;
     }
 
-    public void pararMusica() {
+    public static void pararMusica() {
         if (musicaAtual != null) {
             musicaAtual.stop();
             musicaAtual.dispose();
