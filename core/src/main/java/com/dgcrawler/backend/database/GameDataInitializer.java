@@ -151,7 +151,7 @@ public class GameDataInitializer {
 
             new Monstro(
                 "Ghoul", "Slash",
-                16, 8, 10,
+                16, 7, 10,
                 12, 12, 13, 10
             ),
 
@@ -163,7 +163,7 @@ public class GameDataInitializer {
 
             new Monstro(
                 "Dragão", "Blunt",
-                125, 9, 10,
+                90, 2, 10,
                 16, 16, 17, 17
             ),
 
@@ -181,7 +181,7 @@ public class GameDataInitializer {
 
             new Monstro(
                 "Beholder", "Slash",
-                60, 11, 10,
+                60, 9, 10,
                 21, 22, 23, 24
             ),
 
@@ -315,7 +315,7 @@ public class GameDataInitializer {
 
         List<Habilidade> habilidades = List.of(
 
-            new Habilidade(3, false, false, false, false, false,
+            new Habilidade(4, false, false, false, false, false,
                 "Slash", "Corte Duplo", 3),
 
             new Habilidade(2, false, false, false, false, false,
@@ -324,7 +324,7 @@ public class GameDataInitializer {
             new Habilidade(3, true, false, false, false, false,
                 "Slash", "Corte Heroico", 4),
 
-            new Habilidade(8, false, true, false, false, false,
+            new Habilidade(10, false, true, false, false, false,
                 "Slash", "Corte Escarlate", 5),
 
             new Habilidade(4, false, false, false, false, false,
@@ -360,10 +360,10 @@ public class GameDataInitializer {
             new Habilidade(1, true, false, false, false, false,
                 "Slash", "Mortalha", 0),
 
-            new Habilidade(5, false, true, false, false, false,
+            new Habilidade(4, false, true, false, false, false,
                 "Slash", "Cinzas de guerra", 0),
 
-            new Habilidade(7, false, false, true, false, false,
+            new Habilidade(5, false, false, true, false, false,
                 "Slash", "Penumbra", 0),
 
             new Habilidade(4, false, true, false, false, false,
@@ -381,7 +381,7 @@ public class GameDataInitializer {
             new Habilidade(3, false, false, true, false, false,
                 "Slash", "Olhar da ruína", 0),
 
-            new Habilidade(8, false, false, false, false, true,
+            new Habilidade(6, false, false, false, false, true,
                 "Slash", "Entropia Pura", 0),
 
             new Habilidade(2, false, false, false, false, false,

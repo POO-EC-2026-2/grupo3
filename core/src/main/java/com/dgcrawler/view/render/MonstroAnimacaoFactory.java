@@ -31,13 +31,25 @@ public class MonstroAnimacaoFactory {
     private static final float DURACAO_FRAME = 0.20f;
     private static final float DURACAO_FRAME_BEHOLDER_IDLE = 0.25f;
     private static final float DURACAO_FRAME_BEHOLDER_SLEEP = 0.30f;
-
+    private static final String BASE_TUTORIAL = "tutorial/";
 
     public Map<String, MonstroAnimacao> criarAnimacoes() {
 
         Map<String, MonstroAnimacao> animacoes = new HashMap<>();
 
         animacoes.put("zumbi", criarZumbi());
+
+        if (Gdx.files.internal(BASE_TUTORIAL + "espantalho_tutorial.png").exists()) {
+            animacoes.put("espantalho", criarEspantalho());
+        } else {
+            System.out.println("[TUTORIAL] Sprite do espantalho não encontrado.");
+        }
+
+        if (Gdx.files.internal(BASE_TUTORIAL + "Corvo_tutorial.png").exists()) {
+            animacoes.put("corvo", criarCorvo());
+        } else {
+            System.out.println("[TUTORIAL] Spritesheet do corvo não encontrada.");
+        }
 
         if (spritesMimicoDisponiveis()) {
             animacoes.put("mimic", criarMimico());
@@ -77,9 +89,6 @@ public class MonstroAnimacaoFactory {
             animacoes.put("espirito de fogo", criarElementalFogo());
         }
 
-        // Os sprites da Caveira de Fogo já estão no projeto. A configuração
-        // visual fica pronta, mas ela só poderá ser instanciada quando houver
-        // um registro correspondente na tabela de monstros.
         if (Gdx.files.internal(BASE_CAVEIRA_FOGO + "caveira_fogo_idle.png").exists()
             && Gdx.files.internal(BASE_CAVEIRA_FOGO + "caveira_fogo_death.png").exists()) {
             animacoes.put("caveira de fogo", criarCaveiraFogo());
@@ -92,9 +101,102 @@ public class MonstroAnimacaoFactory {
         return animacoes;
     }
 
+    private MonstroAnimacao criarEspantalho() {
+
+        Texture sprite = carregarTexturaDiretorio(
+            BASE_TUTORIAL,
+            "espantalho_tutorial.png"
+        );
+
+        MonstroAnimacao animacao = new MonstroAnimacao(
+            1f,
+            sprite
+        );
+
+        Animation<TextureRegion> idle = new Animation<>(
+            DURACAO_FRAME,
+            new TextureRegion(sprite)
+        );
+
+        idle.setPlayMode(Animation.PlayMode.LOOP);
+
+        animacao.adicionarAnimacao(
+            MonstroAnimacaoTipo.IDLE,
+            idle
+        );
+
+        return animacao;
+    }
+
+    private MonstroAnimacao criarCorvo() {
+
+        Texture sprite = carregarTexturaDiretorio(
+            BASE_TUTORIAL,
+            "Corvo_tutorial.png"
+        );
+
+        if (sprite.getWidth() % 6 != 0
+            || sprite.getHeight() % 2 != 0) {
+
+            sprite.dispose();
+
+            throw new IllegalArgumentException(
+                "[TUTORIAL] A spritesheet do corvo precisa ter 6 colunas e 2 linhas."
+            );
+        }
+
+        TextureRegion[][] quadros = TextureRegion.split(
+            sprite,
+            sprite.getWidth() / 6,
+            sprite.getHeight() / 2
+        );
+
+        MonstroAnimacao animacao = new MonstroAnimacao(
+            1f,
+            sprite
+        );
+
+        Animation<TextureRegion> chegada = new Animation<>(
+            DURACAO_FRAME,
+            quadros[0]
+        );
+
+        chegada.setPlayMode(Animation.PlayMode.NORMAL);
+
+        Animation<TextureRegion> idle = new Animation<>(
+            DURACAO_FRAME,
+            quadros[0][5]
+        );
+
+        idle.setPlayMode(Animation.PlayMode.LOOP);
+
+        Animation<TextureRegion> fuga = new Animation<>(
+            DURACAO_FRAME,
+            quadros[1]
+        );
+
+        fuga.setPlayMode(Animation.PlayMode.NORMAL);
+
+        animacao.adicionarAnimacao(
+            MonstroAnimacaoTipo.WAKE_UP,
+            chegada
+        );
+
+        animacao.adicionarAnimacao(
+            MonstroAnimacaoTipo.IDLE,
+            idle
+        );
+
+        animacao.adicionarAnimacao(
+            MonstroAnimacaoTipo.VANISH,
+            fuga
+        );
+
+        return animacao;
+    }
+
     private MonstroAnimacao criarZumbi() {
 
-        // IDLE
         Texture idleDown = carregarTextura(
             "Zombie_Small_Down_Idle-Sheet6.png"
         );
@@ -111,7 +213,6 @@ public class MonstroAnimacaoFactory {
             "Zombie_Small_Side-left_Idle-Sheet6.png"
         );
 
-        // WALK
         Texture walkDown = carregarTextura(
             "Zombie_Small_Down_walk-Sheet6.png"
         );
@@ -128,7 +229,6 @@ public class MonstroAnimacaoFactory {
             "Zombie_Small_Side-left_Walk-Sheet6.png"
         );
 
-        // ATTACK
         Texture attackDown = carregarTextura(
             "Zombie_Small_Down_First-Attack-Sheet4.png"
         );
@@ -145,7 +245,6 @@ public class MonstroAnimacaoFactory {
             "Zombie_Small_Side-left_First-Attack-Sheet4.png"
         );
 
-        // DEATH
         Texture deathRight = carregarTextura(
             "Zombie_Small_Side_First-Death-Sheet6.png"
         );
@@ -172,7 +271,6 @@ public class MonstroAnimacaoFactory {
             deathLeft
         );
 
-        // IDLE
         animacao.adicionarAnimacao(
             MonstroAnimacaoTipo.IDLE,
             criarAnimacao(idleDown, 6, Animation.PlayMode.LOOP),
@@ -181,7 +279,6 @@ public class MonstroAnimacaoFactory {
             criarAnimacao(idleLeft, 6, Animation.PlayMode.LOOP)
         );
 
-        // WALK
         animacao.adicionarAnimacao(
             MonstroAnimacaoTipo.WALK,
             criarAnimacao(walkDown, 6, Animation.PlayMode.LOOP),
@@ -190,7 +287,6 @@ public class MonstroAnimacaoFactory {
             criarAnimacao(walkLeft, 6, Animation.PlayMode.LOOP)
         );
 
-        // ATTACK
         animacao.adicionarAnimacao(
             MonstroAnimacaoTipo.ATTACK,
             criarAnimacao(attackDown, 4, Animation.PlayMode.NORMAL),
@@ -199,8 +295,6 @@ public class MonstroAnimacaoFactory {
             criarAnimacao(attackLeft, 4, Animation.PlayMode.NORMAL)
         );
 
-        // DEATH
-        // Esse spritesheet só possui as orientações laterais.
         animacao.adicionarAnimacao(
             MonstroAnimacaoTipo.DEATH,
             null,
@@ -213,12 +307,6 @@ public class MonstroAnimacaoFactory {
     }
 
 
-
-
-    /**
-     * Ghoul: seis quadros de idle, oito de caminhada e sete de morte.
-     * O spritesheet possui orientações DOWN, UP, RIGHT e LEFT separadas.
-     */
     private MonstroAnimacao criarGhoul() {
 
         Texture idleDown = carregarTexturaDiretorio(
@@ -294,10 +382,6 @@ public class MonstroAnimacaoFactory {
         return animacao;
     }
 
-    /**
-     * Banshee/Fantasma: animação de idle em quatro linhas direcionais,
-     * mais a sequência horizontal de morte.
-     */
     private MonstroAnimacao criarBanshee() {
 
         Texture idle = carregarTexturaDiretorio(
@@ -361,8 +445,6 @@ public class MonstroAnimacaoFactory {
         animacao.adicionarAnimacao(MonstroAnimacaoTipo.WAKE_UP, surgimento);
         animacao.adicionarAnimacao(MonstroAnimacaoTipo.VANISH, desaparecimento);
 
-        // A Banshee não tem uma spritesheet de caminhada separada.
-        // Reaproveitamos os mesmos quadros animados enquanto se desloca.
         animacao.adicionarAnimacao(
             MonstroAnimacaoTipo.WALK,
             down, up, right, left
@@ -376,10 +458,6 @@ public class MonstroAnimacaoFactory {
         return animacao;
     }
 
-    /**
-     * Beholder: duas poses em loop enquanto dorme, quatro quadros de idle
-     * depois de acordar e dois quadros na animação de morte.
-     */
     private MonstroAnimacao criarBeholder() {
 
         Texture sleep = carregarSpritesheetHorizontal(
@@ -429,7 +507,6 @@ public class MonstroAnimacaoFactory {
             105
         );
 
-        // As duas linhas formam o ciclo de quatro poses do idle.
         TextureRegion[] todosQuadros = new TextureRegion[] {
             quadrosIdle[0][0],
             quadrosIdle[0][1],
@@ -457,11 +534,6 @@ public class MonstroAnimacaoFactory {
         return animacao;
     }
 
-    /**
-     * Espírito de Fogo: a folha de idle tem três quadros por direção.
-     * Não existe folha de caminhada/ataque separada, então o idle é
-     * reutilizado durante o deslocamento e durante o combate.
-     */
     private MonstroAnimacao criarElementalFogo() {
 
         Texture idle = carregarTexturaDiretorio(
@@ -513,11 +585,6 @@ public class MonstroAnimacaoFactory {
         return animacao;
     }
 
-    /**
-     * Caveira de Fogo: configuração dos sprites já presentes no projeto.
-     * O cadastro no banco permanece separado e não é criado com atributos
-     * arbitrários nesta implementação.
-     */
     private MonstroAnimacao criarCaveiraFogo() {
 
         Texture idle = carregarTexturaDiretorio(
@@ -569,11 +636,6 @@ public class MonstroAnimacaoFactory {
         return animacao;
     }
 
-    /**
-     * Dragão da arena: a spritesheet contém quatro orientações com três
-     * quadros cada. Ele permanece parado no ponto de spawn; não há arquivo
-     * de morte separado nos assets atuais.
-     */
     private MonstroAnimacao criarDragao() {
 
         Texture dragon = carregarTexturaDiretorio(
@@ -595,7 +657,6 @@ public class MonstroAnimacaoFactory {
 
         MonstroAnimacao animacao = new MonstroAnimacao(1f, dragon);
 
-        // Ordem de direções da configuração: DOWN, UP, RIGHT, LEFT.
         animacao.adicionarAnimacao(
             MonstroAnimacaoTipo.IDLE,
             criarAnimacaoLinha(linhas, 2, 3, Animation.PlayMode.LOOP),
@@ -677,14 +738,6 @@ public class MonstroAnimacaoFactory {
             && encontrarArquivoMimico("mimic_death.png", "mimic-death.png") != null;
     }
 
-    /**
-     * O Mímico possui spritesheets exportados em uma tela maior, com
-     * transparência ao redor dos quadros. Por isso não podemos dividir
-     * a largura total da imagem igualmente.
-     *
-     * Esta rotina localiza as faixas de pixels visíveis na horizontal,
-     * separa os quadros e os recompõe em uma spritesheet regular.
-     */
     private MonstroAnimacao criarMimico() {
         String arquivoIdle = encontrarArquivoMimico(
             "mimic_idle.png", "mimic-idle.png"
@@ -858,8 +911,6 @@ public class MonstroAnimacaoFactory {
             faixas.add(new int[] { inicioFaixa, imagem.getWidth() - 1 });
         }
 
-        // Se existirem pequenas quebras dentro de um mesmo quadro, os
-        // maiores espaços horizontais serão usados para separar os quadros.
         if (faixas.size() < quantidadeQuadros) {
             throw new IllegalArgumentException(
                 "[" + identificador + "] Não consegui separar os quadros de " + nomeArquivo
@@ -1002,15 +1053,6 @@ public class MonstroAnimacaoFactory {
         return animacao;
     }
 
-    /**
-     * O spritesheet de idle do Esqueleto possui células de 32x32 px.
-     * As linhas alternam entre IDLE (4 quadros) e WALK (6 quadros),
-     * seguindo a ordem DOWN, LEFT, RIGHT, UP.
-     *
-     * O Esqueleto ainda não recebeu um arquivo de ataque separado; durante
-     * o combate ele conserva a animação IDLE, como os demais monstros sem
-     * spritesheet específico de ataque.
-     */
     private MonstroAnimacao criarEsqueleto() {
         Texture idle = carregarTexturaEsqueleto("esqueleto_idle.png");
 
@@ -1064,8 +1106,6 @@ public class MonstroAnimacaoFactory {
             ? new MonstroAnimacao(1f, idle)
             : new MonstroAnimacao(1f, idle, death);
 
-        // Ordem das direções no spritesheet: DOWN, LEFT, RIGHT, UP.
-        // As linhas de idle são 0, 2, 4 e 6, com quatro quadros cada.
         animacao.adicionarAnimacao(
             MonstroAnimacaoTipo.IDLE,
             criarAnimacaoLinha(linhas, 0, 4, Animation.PlayMode.LOOP), // DOWN

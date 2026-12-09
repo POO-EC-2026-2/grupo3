@@ -106,7 +106,7 @@ public class Player extends Entidade implements Inventario {
             return;
         }
 
-        setStm(getStm() + 3);
+        setStm(getStm() + 6);
         potionsStm--;
     }
 

@@ -35,7 +35,6 @@ combate/ataquemartelo3.png
 combate/burn.png
 combate/poison.png
 combate/stun.png
-data/rpg.db
 enemies/banshee/Banshee_idle.png
 enemies/banshee/Banshee_surgimento.png
 enemies/banshee/banshee_death.png
@@ -534,6 +533,7 @@ maps/Mapas/TheDepthsBoss.tmx
 maps/Mapas/UndeadCripty-room1.tmx
 maps/Mapas/UndeadCripty-room2.tmx
 maps/Mapas/UndeadCrypt-HALL1.tmx
+maps/Mapas/espantalho_tutorial.tsx
 maps/TileSet.tsx
 maps/TileSets/Aurora Tileset.tsx
 maps/TileSets/Bones_shadow1_1.tsx
@@ -641,6 +641,8 @@ musicas/depths.mp3
 musicas/dragon_cave.mp3
 musicas/exterior.mp3
 sons/acerto.ogg
+tutorial/Corvo_tutorial.png
+tutorial/espantalho_tutorial.png
 ui/font-list.fnt
 ui/font-subtitle.fnt
 ui/font-window.fnt

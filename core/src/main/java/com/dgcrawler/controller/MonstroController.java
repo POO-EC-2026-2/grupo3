@@ -33,8 +33,6 @@ public class MonstroController {
     private static final float RAIO_COMBATE_BOSS = 90f;
     private static final float RAIO_REVELACAO_MIMICO = 70f;
     private static final float RAIO_REVELACAO_BEHOLDER = 140f;
-    // A animação de surgimento/desaparecimento da Banshee possui 3 quadros
-    // com DURACAO_FRAME = 0.20 s na MonstroAnimacaoFactory.
     private static final float DURACAO_TRANSICAO_BANSHEE = 0.60f;
     private static final float RAIO_RECRUTAMENTO = 120f;
     private final List<MonstroModel> inimigosEmCombate;
