@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="16">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="8" nextobjectid="24">
  <tileset firstgid="1" source="../TileSets/andar2tileset.tsx"/>
  <tileset firstgid="641" source="../TileSets/Thorn_plant_shadow3_1.tsx"/>
  <tileset firstgid="657" source="../TileSets/objetosF2.tsx"/>
@@ -213,6 +213,49 @@
    <properties>
     <property name="transicao" value="tHEdEPTHS2"/>
    </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="SpawnInimigos">
+  <object id="16" x="345.333" y="136">
+   <properties>
+    <property name="spawnId" value="ghoul_01"/>
+    <property name="tipo" value="ghoul"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="17" x="806.667" y="153.333">
+   <properties>
+    <property name="spawnId" value="banshee_01"/>
+    <property name="tipo" value="banshee"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="18" x="116" y="500.667">
+   <properties>
+    <property name="spawnId" value="ghoul_02"/>
+    <property name="tipo" value="ghoul"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="6" name="Pathing">
+  <object id="20" x="342.667" y="135.333">
+   <properties>
+    <property name="spawnId" value="ghoul_01"/>
+   </properties>
+   <polyline points="0,0 -234.667,0.666667 -232.667,337.333 16,335.333 7.33333,2.66667"/>
+  </object>
+  <object id="21" x="118" y="502.667">
+   <properties>
+    <property name="spawnId" value="ghoul_02"/>
+   </properties>
+   <polyline points="0,0 315.333,-4 312,-333.333 66,-330.667 44.6667,-110 214,-109.333 213.333,-48"/>
+  </object>
+  <object id="23" x="808.667" y="160">
+   <properties>
+    <property name="spawnId" value="banshee_01"/>
+   </properties>
+   <polyline points="0,0 -91.3333,178.667 -5.33333,392 82.6667,199.333 10,2"/>
   </object>
  </objectgroup>
 </map>

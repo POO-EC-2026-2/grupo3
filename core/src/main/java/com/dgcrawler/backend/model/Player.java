@@ -9,6 +9,9 @@ import com.j256.ormlite.field.DatabaseField;
 @DatabaseTable(tableName = "player")
 public class Player extends Entidade implements Inventario {
 
+    public static final int QUANTIDADE_MAXIMA_POCOES_HP = 5;
+    public static final int QUANTIDADE_MAXIMA_POCOES_STM = 5;
+
     @DatabaseField
     private String name;
 
@@ -44,8 +47,8 @@ public class Player extends Entidade implements Inventario {
 
         setAgility(10);
 
-        setPotionsHp(3);
-        setPotionsStm(3);
+        setPotionsHp(QUANTIDADE_MAXIMA_POCOES_HP);
+        setPotionsStm(QUANTIDADE_MAXIMA_POCOES_STM);
 
         this.arma = 0;
 
@@ -93,7 +96,7 @@ public class Player extends Entidade implements Inventario {
             return;
         }
 
-        setHp(getHp() + 5);
+        setHp(getHp() + 16);
         potionsHp--;
     }
 
@@ -191,7 +194,7 @@ public class Player extends Entidade implements Inventario {
             monstro.setTurnosBurn(2);
         }
 
-        if (habilidade.isPosion()) {
+        if (habilidade.isPoison()) {
             monstro.setTurnosPoison(3);
         }
 

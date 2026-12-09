@@ -146,43 +146,49 @@ public class GameDataInitializer {
             new Monstro(
                 "Mimic", "Blunt",
                 10, 4, 10,
-                12, 12, 12, 12
+                11, 11, 11, 11
             ),
 
             new Monstro(
                 "Ghoul", "Slash",
                 16, 8, 10,
-                13, 13, 14, 10
+                12, 12, 13, 10
             ),
 
             new Monstro(
                 "Banshee", "N/a",
                 12, 9, 10,
-                15, 15, 16, 15
+                14, 14, 15, 14
             ),
 
             new Monstro(
                 "Dragão", "Blunt",
                 125, 9, 10,
-                17, 17, 18, 18
+                16, 16, 17, 17
             ),
 
             new Monstro(
                 "Espírito de fogo", "Blunt",
-                22, 13, 10,
-                19, 19, 20, 4
+                22, 10, 10,
+                18, 18, 19, 4
             ),
 
             new Monstro(
                 "Esqueleto", "Blunt",
                 6, 10, 10,
-                21, 21, 10, 21
+                20, 20, 10, 20
             ),
 
             new Monstro(
                 "Beholder", "Slash",
                 60, 11, 10,
-                22, 23, 24, 25
+                21, 22, 23, 24
+            ),
+
+            new Monstro(
+                "Caveira de fogo", "Slash",
+                12, 13, 10,
+                25, 26, 26, 27
             )
         );
 
@@ -220,6 +226,22 @@ public class GameDataInitializer {
         }
 
         System.out.println("Inicialização dos monstros concluída.");
+    }
+
+    private void corrigirEfeitosDasHabilidadesIniciais() {
+        Habilidade mordida = buscarHabilidade("Mordida");
+        if (mordida != null && !mordida.isPoison()) {
+            mordida.setPoison(true);
+            habilidadeRepository.update(mordida);
+            System.out.println("[BANCO] Efeito Poison corrigido na habilidade Mordida.");
+        }
+
+        Habilidade corteEscarlate = buscarHabilidade("Corte Escarlate");
+        if (corteEscarlate != null && !corteEscarlate.isBurn()) {
+            corteEscarlate.setBurn(true);
+            habilidadeRepository.update(corteEscarlate);
+            System.out.println("[BANCO] Efeito Burning corrigido na habilidade Corte Escarlate.");
+        }
     }
 
     private Habilidade buscarHabilidade(String nome) {
@@ -317,13 +339,13 @@ public class GameDataInitializer {
             new Habilidade(10, true, false, false, false, false,
                 "Blunt", "Investida Brutal", 6),
 
-            new Habilidade(1, false, false, false, false, false,
+            new Habilidade(1, false, false, true, false, false,
                 "Slash", "Mordida", 0),
 
             new Habilidade(3, false, false, false, false, false,
                 "Slash", "Arranhão", 0),
 
-            new Habilidade(5, false, false, false, false, false,
+            new Habilidade(5, false, false, false, true, false,
                 "Slash", "Surpresa", 0),
 
             new Habilidade(2, false, false, false, true, false,
@@ -359,14 +381,24 @@ public class GameDataInitializer {
             new Habilidade(3, false, false, true, false, false,
                 "Slash", "Olhar da ruína", 0),
 
-            new Habilidade(8, false, true, false, false, false,
+            new Habilidade(8, false, false, false, false, true,
                 "Slash", "Entropia Pura", 0),
 
-            new Habilidade(2, false, false, false, true, false,
-                "Slash", "Grito do Abismo", 0)
+            new Habilidade(2, false, false, false, false, false,
+                "Slash", "Olhar da Penitência", 0),
+
+            new Habilidade(6, false, true, false, true, false,
+                "Slash", "Grito do Abismo", 0),
+
+            new Habilidade(4, false, false, false, false, false,
+                "Slash", "Ossos Calcinados", 0),
+
+            new Habilidade(3, false, false, false, false, true,
+                "Slash", "Último Respiro", 0)
         );
 
         inicializarHabilidades(habilidades);
+        corrigirEfeitosDasHabilidadesIniciais();
 
         List<Habilidade> cadastradas = habilidadeRepository.loadAll();
 

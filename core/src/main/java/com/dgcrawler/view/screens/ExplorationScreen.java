@@ -5,12 +5,14 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.dgcrawler.model.ExplorationState;
+import com.dgcrawler.model.TurnoCombate;
 import com.dgcrawler.model.PlayerModel;
 import com.dgcrawler.controller.PlayerController;
 import com.dgcrawler.view.render.PlayerRenderer;
@@ -19,6 +21,7 @@ import com.dgcrawler.controller.ExplorationController;
 import com.dgcrawler.DGCrawlerGame;
 import com.dgcrawler.controller.CombatController;
 import com.dgcrawler.view.ui.PauseMenuOverlay;
+import com.dgcrawler.view.ui.Fogueira;
 import com.dgcrawler.controller.MonstroController;
 import com.dgcrawler.view.render.MonstroRenderer;
 import com.dgcrawler.model.MonstroModel;
@@ -45,6 +48,7 @@ public class ExplorationScreen extends ScreenAdapter {
     private final DGCrawlerGame game;
     private PauseMenuOverlay pauseMenu;
     private CombatInterface combatInterface;
+    private Fogueira fogueira;
     private Habilidade habilidadeSelecionada;
 
     public ExplorationScreen(DGCrawlerGame game) {
@@ -59,7 +63,9 @@ public class ExplorationScreen extends ScreenAdapter {
         monstroController = new MonstroController(
             mapRenderer.getObjetosSpawn(),
             mapRenderer.getObjetosPathing(),
-            game.getDatabaseManager().getMonstroRepository()
+            game.getDatabaseManager().getMonstroRepository(),
+            game.getGameSession(),
+            mapRenderer.getIdMapaAtual()
         );
         monstroRenderer = new MonstroRenderer();
 
@@ -90,6 +96,8 @@ public class ExplorationScreen extends ScreenAdapter {
         combatController = new CombatController(
             game.getDatabaseManager().getHabilidadeRepository()
         );
+
+        fogueira = new Fogueira();
 
         combatInterface = new CombatInterface(
             this::solicitarAtaque,
@@ -183,6 +191,23 @@ public class ExplorationScreen extends ScreenAdapter {
                     pauseMenu.setVisible(pausado);
 
                     return true;
+                }
+
+                if (keycode == Input.Keys.F) {
+
+                    if (explorationController.getEstado()
+                        != ExplorationState.EXPLORANDO
+                        || combatController.isCombateAtivo()
+                        || combatInterface.isPainelInventarioAberto()) {
+                        return true;
+                    }
+
+                    if (estaSobreFogueira()) {
+                        descansarNaFogueira();
+                        return true;
+                    }
+
+                    return false;
                 }
 
                 if (keycode == Input.Keys.E) {
@@ -376,6 +401,42 @@ public class ExplorationScreen extends ScreenAdapter {
         salvarJogador();
     }
 
+    private boolean estaSobreFogueira() {
+        float raio = player.getRaioColisao();
+
+        Rectangle hitboxJogador = new Rectangle(
+            player.getX() - raio,
+            player.getY() - raio,
+            raio * 2f,
+            raio * 2f
+        );
+
+        return mapRenderer.estaSobreFogueira(hitboxJogador);
+    }
+
+    private void descansarNaFogueira() {
+        if (jogadorCombate == null || !estaSobreFogueira()) {
+            return;
+        }
+
+        jogadorCombate.setHp(jogadorCombate.getHpMax());
+        jogadorCombate.setStm(jogadorCombate.getStmMax());
+        jogadorCombate.setPotionsHp(
+            Player.QUANTIDADE_MAXIMA_POCOES_HP
+        );
+        jogadorCombate.setPotionsStm(
+            Player.QUANTIDADE_MAXIMA_POCOES_STM
+        );
+
+        salvarJogador();
+        atualizarPainelInventario();
+
+        Gdx.app.log(
+            "FOGUEIRA",
+            "Vida, estamina e poções restauradas."
+        );
+    }
+
     private void salvarJogador() {
         game.getDatabaseManager()
             .getPlayerRepository()
@@ -533,7 +594,7 @@ public class ExplorationScreen extends ScreenAdapter {
                 monstroRenderer.registrarStatusStun(alvo);
             }
 
-            if (habilidade.isPosion()) {
+            if (habilidade.isPoison()) {
                 monstroRenderer.registrarStatusPoison(alvo);
             }
 
@@ -585,15 +646,17 @@ public class ExplorationScreen extends ScreenAdapter {
             if (mapaDepoisDaAtualizacao != mapaAntesDaAtualizacao) {
                 monstroController.carregarMapa(
                     mapRenderer.getObjetosSpawn(),
-                    mapRenderer.getObjetosPathing()
+                    mapRenderer.getObjetosPathing(),
+                    mapRenderer.getIdMapaAtual()
                 );
             }
 
-            playerRenderer.update(
-                delta,
-                explorationController.isEstaAndando()
-            );
         }
+
+        boolean jogadorAndando = !inventarioExploracaoAberto
+            && explorationController.getEstado() == ExplorationState.EXPLORANDO
+            && explorationController.isEstaAndando();
+        playerRenderer.update(delta, jogadorAndando);
 
         if (explorationController.getEstado() == ExplorationState.EXPLORANDO
             && !inventarioExploracaoAberto) {
@@ -625,6 +688,16 @@ public class ExplorationScreen extends ScreenAdapter {
                     monstroController.liberarInimigosEmCombate();
                 }
             }
+        }
+
+        // Se o jogador foi atordoado, prepararTurnoJogador() consome o Stun
+        // e deixa o turno em INIMIGO. A fase inimiga seguinte precisa ser
+        // executada automaticamente; fazemos isso no próximo frame para
+        // evitar recursão/loop bloqueante dentro do CombatController.
+        if (combatController.isCombateAtivo()
+            && explorationController.getEstado() == ExplorationState.EM_COMBATE
+            && combatController.getTurnoAtual() == TurnoCombate.INIMIGO) {
+            executarTurnoInimigosComFlash();
         }
 
         if (combatController.isCombateAtivo()) {
@@ -689,6 +762,14 @@ public class ExplorationScreen extends ScreenAdapter {
 
         atualizarPainelInventario();
 
+        boolean fogueiraDisponivel =
+            explorationController.getEstado() == ExplorationState.EXPLORANDO
+                && !combateAtivo
+                && !inventarioAberto
+                && estaSobreFogueira();
+
+        fogueira.setVisible(fogueiraDisponivel);
+
         viewport.apply();
 
         mapRenderer.render(camera);
@@ -704,8 +785,13 @@ public class ExplorationScreen extends ScreenAdapter {
         playerRenderer.render(
             batch,
             player,
-            jogadorCombate
+            jogadorCombate,
+            combateAtivo
         );
+
+        if (fogueiraDisponivel) {
+            fogueira.render(delta);
+        }
 
         if (combateAtivo || inventarioAberto) {
             combatInterface.render(delta);
@@ -723,6 +809,7 @@ public class ExplorationScreen extends ScreenAdapter {
         viewport.update(width, height, true);
         combatInterface.resize(width, height);
         pauseMenu.resize(width, height);
+        fogueira.resize(width, height);
     }
 
         @Override
@@ -750,6 +837,10 @@ public class ExplorationScreen extends ScreenAdapter {
 
             if (combatInterface != null) {
                 combatInterface.dispose();
+            }
+
+            if (fogueira != null) {
+                fogueira.dispose();
             }
 
         }

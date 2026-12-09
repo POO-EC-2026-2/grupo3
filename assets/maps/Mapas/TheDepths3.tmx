@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="50" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="7" nextobjectid="18">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="50" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="10" nextobjectid="33">
  <tileset firstgid="1" source="../TileSets/tileset_fundo_transparente (1).tsx"/>
  <tileset firstgid="641" source="../TileSets/andar2tileset.tsx"/>
  <tileset firstgid="1281" source="../TileSets/decorative.tsx"/>
@@ -117,7 +117,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1351,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -161,7 +161,7 @@
 0,0,1067,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,973,1069,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,1073742797,0,0,1070,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,973,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1069,0,1070,974,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1348,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1069,0,1070,974,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,974,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,974,0,1069,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -184,7 +184,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="4" name="Colisões" visible="0" locked="1">
+ <objectgroup id="4" name="Colisões" locked="1">
   <object id="1" x="0" y="141" width="207" height="75">
    <properties>
     <property name="colisao" value="true"/>
@@ -245,11 +245,6 @@
     <property name="colisao" value="true"/>
    </properties>
   </object>
-  <object id="14" x="391" y="303" width="17" height="17">
-   <properties>
-    <property name="colisao" value="true"/>
-   </properties>
-  </object>
  </objectgroup>
  <objectgroup id="5" name="Transições" visible="0" locked="1">
   <object id="16" x="765" y="214" width="36" height="218">
@@ -262,5 +257,51 @@
     <property name="transicao" value="TheDepths2"/>
    </properties>
   </object>
+ </objectgroup>
+ <objectgroup id="8" name="SpawnInimigos">
+  <object id="18" x="347.594" y="320.982">
+   <properties>
+    <property name="spawnId" value="ghoul_03"/>
+    <property name="tipo" value="ghoul"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="19" x="378.381" y="200.142">
+   <properties>
+    <property name="spawnId" value="banshee_04"/>
+    <property name="tipo" value="banshee"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="20" x="747.699" y="318.716">
+   <properties>
+    <property name="spawnId" value="ghoul_04"/>
+    <property name="tipo" value="ghoul"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="Pathing">
+  <object id="23" x="376.115" y="200.897">
+   <properties>
+    <property name="spawnId" value="banshee_04"/>
+   </properties>
+   <polyline points="0,0 -137.456,2.26575 -126.882,218.268 187.302,222.044 186.547,-0.755251 19.6365,3.77626"/>
+  </object>
+  <object id="25" x="743.923" y="317.961">
+   <properties>
+    <property name="spawnId" value="ghoul_04"/>
+   </properties>
+   <polyline points="0,0 -302.101,-0.755251"/>
+  </object>
+  <object id="32" x="348" y="322">
+   <properties>
+    <property name="spawnId" value="ghoul_03"/>
+   </properties>
+   <polyline points="0,0 28,83.5 131,27 81,-74.5 0.5,-20"/>
+  </object>
+ </objectgroup>
+ <objectgroup id="9" name="Fogueiras">
+  <object id="30" x="389" y="303.5" width="22.5" height="17"/>
  </objectgroup>
 </map>

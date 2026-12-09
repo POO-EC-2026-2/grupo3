@@ -12,11 +12,13 @@ import com.badlogic.gdx.math.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.text.Normalizer;
 import com.dgcrawler.model.MonstroEstado;
 import com.dgcrawler.model.MonstroAnimacaoTipo;
 import com.badlogic.gdx.maps.objects.PolylineMapObject;
 import com.dgcrawler.model.PlayerModel;
 import com.dgcrawler.model.MonstroDirecao;
+import com.dgcrawler.model.GameSession;
 import com.dgcrawler.view.render.MapRenderer;
 
 public class MonstroController {
@@ -28,33 +30,73 @@ public class MonstroController {
     private static final float RAIO_PERCEPCAO = 120f;
     private static final float VELOCIDADE_PERSEGUICAO = 90f;
     private static final float RAIO_COMBATE = 42f;
+    private static final float RAIO_COMBATE_BOSS = 90f;
+    private static final float RAIO_REVELACAO_MIMICO = 70f;
+    private static final float RAIO_REVELACAO_BEHOLDER = 140f;
+    // A animação de surgimento/desaparecimento da Banshee possui 3 quadros
+    // com DURACAO_FRAME = 0.20 s na MonstroAnimacaoFactory.
+    private static final float DURACAO_TRANSICAO_BANSHEE = 0.60f;
     private static final float RAIO_RECRUTAMENTO = 120f;
     private final List<MonstroModel> inimigosEmCombate;
     private final MonstroRepository monstroRepository;
+    private final GameSession gameSession;
+    private String mapaIdAtual;
 
     public MonstroController(
         MapObjects objetosSpawn,
         MapObjects objetosPathing,
-        MonstroRepository monstroRepository
+        MonstroRepository monstroRepository,
+        GameSession gameSession,
+        String mapaIdAtual
     ) {
-        if (monstroRepository == null) {
+        if (monstroRepository == null || gameSession == null) {
             throw new IllegalArgumentException(
-                "O repositório de monstros não pode ser nulo."
+                "O repositório de monstros e a sessão não podem ser nulos."
+            );
+        }
+
+        if (mapaIdAtual == null || mapaIdAtual.isBlank()) {
+            throw new IllegalArgumentException(
+                "O identificador do mapa não pode ser vazio."
             );
         }
 
         this.inimigos = new ArrayList<>();
         this.inimigosEmCombate = new ArrayList<>();
         this.monstroRepository = monstroRepository;
+        this.gameSession = gameSession;
+        this.mapaIdAtual = mapaIdAtual;
 
         carregarMapa(objetosSpawn, objetosPathing);
     }
 
-    /**
-     * Carrega os inimigos e suas rotas da sala atualmente aberta.
-     * Deve ser chamado sempre que o MapRenderer trocar de mapa.
-     */
     public void carregarMapa(
+        MapObjects objetosSpawn,
+        MapObjects objetosPathing
+    ) {
+        registrarInimigosDerrotadosDaSalaAtual();
+        carregarMapaInterno(objetosSpawn, objetosPathing);
+    }
+
+    public void carregarMapa(
+        MapObjects objetosSpawn,
+        MapObjects objetosPathing,
+        String novoMapaId
+    ) {
+        if (novoMapaId == null || novoMapaId.isBlank()) {
+            throw new IllegalArgumentException(
+                "O identificador do mapa não pode ser vazio."
+            );
+        }
+
+        // Registra os inimigos derrotados antes de descartar a sala anterior.
+        registrarInimigosDerrotadosDaSalaAtual();
+        mapaIdAtual = novoMapaId;
+
+        carregarMapaInterno(objetosSpawn, objetosPathing);
+    }
+
+    private void carregarMapaInterno(
         MapObjects objetosSpawn,
         MapObjects objetosPathing
     ) {
@@ -65,8 +107,25 @@ public class MonstroController {
         associarRotas(objetosPathing);
 
         System.out.println(
-            "[MONSTROS] Sala carregada. Inimigos: " + inimigos.size()
+            "[MONSTROS] Sala carregada: " + mapaIdAtual +
+                ". Inimigos: " + inimigos.size()
         );
+    }
+
+    private void registrarInimigosDerrotadosDaSalaAtual() {
+        for (MonstroModel inimigo : inimigos) {
+            if (inimigo == null || inimigo.getMonstro() == null) {
+                continue;
+            }
+
+            if (inimigo.getMonstro().getHp() <= 0
+                || inimigo.getEstado() == MonstroEstado.DERROTADO) {
+                gameSession.registrarInimigoDerrotado(
+                    mapaIdAtual,
+                    inimigo.getSpawnId()
+                );
+            }
+        }
     }
 
 
@@ -117,9 +176,22 @@ public class MonstroController {
 
                 if (spawnId.equals(inimigo.getSpawnId())) {
 
-                    // Beholders não fazem patrulha.
-                    if (inimigo.getEstado() == MonstroEstado.DORMINDO) {
-                        continue;
+                    // Mímicos são imóveis e não utilizam rotas de Pathing.
+                    if (inimigo.isMimico()) {
+                        rotaAssociada = true;
+                        System.out.println(
+                            "Pathing ignorado para o Mímico (inimigo imóvel): " + spawnId
+                        );
+                        break;
+                    }
+
+                    // Beholder e Dragão são bosses imóveis: não utilizam Pathing.
+                    if (isBoss(inimigo)) {
+                        rotaAssociada = true;
+                        System.out.println(
+                            "Pathing ignorado para boss imóvel: " + spawnId
+                        );
+                        break;
                     }
 
                     inimigo.definirRota(pontos);
@@ -148,7 +220,13 @@ public class MonstroController {
         String tipo
     ) {
 
-        if (tipo != null && tipo.trim().equalsIgnoreCase("beholder")) {
+        if (isBanshee(inimigo)) {
+
+            inimigo.setEstado(MonstroEstado.PARADO);
+            inimigo.setBansheeRevelada(false);
+            inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.HIDDEN);
+
+        } else if (isBeholder(inimigo)) {
 
             inimigo.setEstado(MonstroEstado.DORMINDO);
 
@@ -156,13 +234,15 @@ public class MonstroController {
                 MonstroAnimacaoTipo.SLEEP
             );
 
+        } else if (inimigo.isMimico()) {
+
+            inimigo.setEstado(MonstroEstado.PARADO);
+            inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.IDLE);
+
         } else {
 
             inimigo.setEstado(MonstroEstado.PARADO);
-
-            inimigo.setAnimacaoAtual(
-                MonstroAnimacaoTipo.IDLE
-            );
+            inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.IDLE);
         }
     }
 
@@ -198,6 +278,14 @@ public class MonstroController {
                 String.class
             );
 
+            if (spawnId != null && gameSession.foiDerrotado(mapaIdAtual, spawnId)) {
+                System.out.println(
+                    "Inimigo não carregado: já derrotado nesta sessão. " +
+                        "Mapa: " + mapaIdAtual + " | Spawn: " + spawnId
+                );
+                continue;
+            }
+
             if (tipo == null || tipo.isBlank()) {
                 System.out.println(
                     "Objeto de spawn ignorado: propriedade tipo ausente."
@@ -213,7 +301,8 @@ public class MonstroController {
 
                 if (monstro != null &&
                     monstro.getNomeMonstro() != null &&
-                    monstro.getNomeMonstro().equalsIgnoreCase(nomeMonstro)) {
+                    normalizarNomeMonstro(monstro.getNomeMonstro())
+                        .equals(normalizarNomeMonstro(tipo))) {
 
                     monstroEncontrado = monstro;
                     break;
@@ -254,7 +343,7 @@ public class MonstroController {
             inimigos.add(inimigo);
 
             System.out.println(
-                "Inimigo carregado: " + nomeMonstro +
+                "Inimigo carregado: " + monstroEncontrado.getNomeMonstro() +
                     " | Spawn: " + spawnId +
                     " | X: " + x +
                     " | Y: " + y
@@ -286,7 +375,9 @@ public class MonstroController {
             inimigo.setEstado(MonstroEstado.PARADO);
 
             inimigo.setAnimacaoAtual(
-                MonstroAnimacaoTipo.IDLE
+                inimigo.isMimico() && inimigo.isRevelado()
+                    ? MonstroAnimacaoTipo.REVELADO
+                    : MonstroAnimacaoTipo.IDLE
             );
         }
 
@@ -304,7 +395,6 @@ public class MonstroController {
 
         inimigosEmCombate.clear();
 
-        // 1. ATUALIZA A MOVIMENTAÇÃO DOS MONSTROS.
         for (MonstroModel inimigo : inimigos) {
 
             if (inimigo == null) {
@@ -313,13 +403,16 @@ public class MonstroController {
 
             if (inimigo.getMonstro().getHp() <= 0) {
                 inimigo.setEstado(MonstroEstado.DERROTADO);
+                gameSession.registrarInimigoDerrotado(
+                    mapaIdAtual,
+                    inimigo.getSpawnId()
+                );
                 continue;
             }
 
             MonstroEstado estado = inimigo.getEstado();
 
-            if (estado == MonstroEstado.DORMINDO
-                || estado == MonstroEstado.EM_COMBATE
+            if (estado == MonstroEstado.EM_COMBATE
                 || estado == MonstroEstado.DERROTADO) {
                 continue;
             }
@@ -331,7 +424,49 @@ public class MonstroController {
                 jogador.getY()
             );
 
-            if (distancia <= RAIO_COMBATE) {
+            if (inimigo.isMimico()) {
+                if (distancia <= RAIO_REVELACAO_MIMICO) {
+                    inimigo.revelar();
+                }
+
+                inimigo.setEstado(MonstroEstado.PARADO);
+                inimigo.setAnimacaoAtual(
+                    inimigo.isRevelado()
+                        ? MonstroAnimacaoTipo.REVELADO
+                        : MonstroAnimacaoTipo.IDLE
+                );
+                continue;
+            }
+
+            if (isBanshee(inimigo)) {
+                atualizarBanshee(
+                    inimigo,
+                    jogador,
+                    distancia,
+                    delta,
+                    mapRenderer
+                );
+                continue;
+            }
+
+            // O Beholder acorda por proximidade, mas permanece imóvel.
+            if (isBeholder(inimigo)) {
+                atualizarBeholder(inimigo, distancia);
+                continue;
+            }
+
+            // O Dragão também permanece no ponto de spawn até iniciar o combate.
+            if (isDragao(inimigo)) {
+                inimigo.setEstado(MonstroEstado.PARADO);
+                inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.IDLE);
+                continue;
+            }
+
+            if (estado == MonstroEstado.DORMINDO) {
+                continue;
+            }
+
+            if (distancia <= obterRaioCombate(inimigo)) {
                 continue;
             }
 
@@ -385,7 +520,6 @@ public class MonstroController {
             }
         }
 
-        // 2. VERIFICA SE ALGUM INIMIGO CONSEGUIU INICIAR O COMBATE.
         boolean existeIniciador = false;
 
         for (MonstroModel inimigo : inimigos) {
@@ -399,7 +533,8 @@ public class MonstroController {
 
             if (estado == MonstroEstado.DORMINDO
                 || estado == MonstroEstado.EM_COMBATE
-                || estado == MonstroEstado.DERROTADO) {
+                || estado == MonstroEstado.DERROTADO
+                || bansheeNaoPodeCombater(inimigo)) {
                 continue;
             }
 
@@ -410,18 +545,16 @@ public class MonstroController {
                 jogador.getY()
             );
 
-            if (distancia <= RAIO_COMBATE) {
+            if (distancia <= obterRaioCombate(inimigo)) {
                 existeIniciador = true;
                 break;
             }
         }
 
-        // Ninguém chegou perto o suficiente.
         if (!existeIniciador) {
             return false;
         }
 
-        // 3. RECRUTA OS INIMIGOS PRÓXIMOS.
         List<MonstroModel> candidatos = new ArrayList<>();
 
         for (MonstroModel inimigo : inimigos) {
@@ -435,7 +568,8 @@ public class MonstroController {
 
             if (estado == MonstroEstado.DORMINDO
                 || estado == MonstroEstado.EM_COMBATE
-                || estado == MonstroEstado.DERROTADO) {
+                || estado == MonstroEstado.DERROTADO
+                || bansheeNaoPodeCombater(inimigo)) {
                 continue;
             }
 
@@ -446,12 +580,15 @@ public class MonstroController {
                 jogador.getY()
             );
 
-            if (distancia <= RAIO_RECRUTAMENTO) {
+            float raioRecrutamento = isBoss(inimigo)
+                ? RAIO_COMBATE_BOSS
+                : RAIO_RECRUTAMENTO;
+
+            if (distancia <= raioRecrutamento) {
                 candidatos.add(inimigo);
             }
         }
 
-        // Ordena do inimigo mais próximo ao mais distante.
         candidatos.sort((a, b) -> Float.compare(
             Vector2.dst(
                 a.getX(),
@@ -467,7 +604,6 @@ public class MonstroController {
             )
         ));
 
-        // Adiciona no máximo dois inimigos ao combate.
         int quantidade = Math.min(3, candidatos.size());
 
         for (int i = 0; i < quantidade; i++) {
@@ -477,13 +613,166 @@ public class MonstroController {
             inimigo.setEstado(MonstroEstado.EM_COMBATE);
 
             inimigo.setAnimacaoAtual(
-                MonstroAnimacaoTipo.IDLE
+                inimigo.isMimico()
+                    ? MonstroAnimacaoTipo.ATTACK
+                    : MonstroAnimacaoTipo.IDLE
             );
 
             inimigosEmCombate.add(inimigo);
         }
 
         return !inimigosEmCombate.isEmpty();
+    }
+
+    /**
+     * O Beholder desperta quando o jogador entra no raio de revelação.
+     * Depois de acordar, permanece parado e usa o idle até ser combatido.
+     */
+    private void atualizarBeholder(
+        MonstroModel inimigo,
+        float distancia
+    ) {
+        if (inimigo.getEstado() == MonstroEstado.DORMINDO) {
+            if (distancia <= RAIO_REVELACAO_BEHOLDER) {
+                inimigo.setEstado(MonstroEstado.PARADO);
+                inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.IDLE);
+            } else {
+                inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.SLEEP);
+            }
+            return;
+        }
+
+        inimigo.setEstado(MonstroEstado.PARADO);
+        inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.IDLE);
+    }
+
+    private boolean isBeholder(MonstroModel inimigo) {
+        return inimigo != null
+            && inimigo.getMonstro() != null
+            && "beholder".equals(
+                normalizarNomeMonstro(inimigo.getMonstro().getNomeMonstro())
+            );
+    }
+
+    private boolean isDragao(MonstroModel inimigo) {
+        return inimigo != null
+            && inimigo.getMonstro() != null
+            && "dragao".equals(
+                normalizarNomeMonstro(inimigo.getMonstro().getNomeMonstro())
+            );
+    }
+
+    private boolean isBoss(MonstroModel inimigo) {
+        return isBeholder(inimigo) || isDragao(inimigo);
+    }
+
+    private float obterRaioCombate(MonstroModel inimigo) {
+        return isBoss(inimigo) ? RAIO_COMBATE_BOSS : RAIO_COMBATE;
+    }
+
+    /**
+     * Controla o ciclo próprio da Banshee:
+     * olhos durante a patrulha -> surgimento -> perseguição -> desaparecimento.
+     * Retorna imediatamente ao fluxo principal para não aplicar a lógica comum
+     * de caminhada/idle sobre as animações especiais.
+     */
+    private void atualizarBanshee(
+        MonstroModel inimigo,
+        PlayerModel jogador,
+        float distancia,
+        float delta,
+        MapRenderer mapRenderer
+    ) {
+        MonstroAnimacaoTipo animacao = inimigo.getAnimacaoAtual();
+
+        // Aguarda o término da animação de surgimento antes de permitir combate.
+        if (animacao == MonstroAnimacaoTipo.WAKE_UP) {
+            if (inimigo.getTempoAnimacao() < DURACAO_TRANSICAO_BANSHEE) {
+                return;
+            }
+            inimigo.setBansheeRevelada(true);
+        }
+
+        // Se o jogador voltar durante o desaparecimento, a Banshee reinicia o surgimento.
+        if (animacao == MonstroAnimacaoTipo.VANISH) {
+            if (distancia <= RAIO_PERCEPCAO) {
+                inimigo.setBansheeRevelada(false);
+                inimigo.setEstado(MonstroEstado.PARADO);
+                inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.WAKE_UP);
+                return;
+            }
+
+            if (inimigo.getTempoAnimacao() < DURACAO_TRANSICAO_BANSHEE) {
+                return;
+            }
+
+            inimigo.setBansheeRevelada(false);
+            inimigo.setEstado(MonstroEstado.PARADO);
+            inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.HIDDEN);
+
+            if (inimigo.possuiRota()) {
+                retornarParaRota(inimigo);
+                atualizarPatrulha(inimigo, delta, mapRenderer, true);
+            }
+            return;
+        }
+
+        // Ainda está oculta: patrulha somente com os olhos flutuantes.
+        if (!inimigo.isBansheeRevelada()) {
+            if (distancia <= RAIO_PERCEPCAO) {
+                inimigo.setEstado(MonstroEstado.PARADO);
+                inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.WAKE_UP);
+                return;
+            }
+
+            if (inimigo.possuiRota()) {
+                atualizarPatrulha(inimigo, delta, mapRenderer, true);
+            } else {
+                inimigo.setEstado(MonstroEstado.PARADO);
+                inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.HIDDEN);
+            }
+            return;
+        }
+
+        // Já revelada: persegue enquanto o jogador estiver no raio de percepção.
+        if (distancia <= RAIO_PERCEPCAO) {
+            inimigo.setEstado(MonstroEstado.PERSEGUINDO);
+
+            if (distancia > RAIO_COMBATE) {
+                atualizarPerseguicao(inimigo, jogador, delta, mapRenderer);
+            } else {
+                inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.IDLE);
+            }
+            return;
+        }
+
+        // Perdeu o jogador: toca a sequência reversa e só depois volta aos olhos.
+        inimigo.setEstado(MonstroEstado.PARADO);
+        inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.VANISH);
+    }
+
+    private boolean isBanshee(MonstroModel inimigo) {
+        if (inimigo == null || inimigo.getMonstro() == null
+            || inimigo.getMonstro().getNomeMonstro() == null) {
+            return false;
+        }
+
+        String nome = normalizarNomeMonstro(
+            inimigo.getMonstro().getNomeMonstro()
+        );
+
+        return nome.equals("banshee") || nome.equals("fantasma");
+    }
+
+    private boolean bansheeNaoPodeCombater(MonstroModel inimigo) {
+        if (!isBanshee(inimigo)) {
+            return false;
+        }
+
+        MonstroAnimacaoTipo animacao = inimigo.getAnimacaoAtual();
+        return !inimigo.isBansheeRevelada()
+            || animacao == MonstroAnimacaoTipo.WAKE_UP
+            || animacao == MonstroAnimacaoTipo.VANISH;
     }
 
     private void atualizarPerseguicao(
@@ -565,6 +854,15 @@ public class MonstroController {
         float delta,
         MapRenderer mapRenderer
     ) {
+        atualizarPatrulha(inimigo, delta, mapRenderer, false);
+    }
+
+    private void atualizarPatrulha(
+        MonstroModel inimigo,
+        float delta,
+        MapRenderer mapRenderer,
+        boolean manterBansheeOculta
+    ) {
 
         List<Vector2> rota = inimigo.getPontosRota();
 
@@ -637,10 +935,18 @@ public class MonstroController {
 
         if (estaAndando) {
             inimigo.setEstado(MonstroEstado.PATRULHANDO);
-            inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.WALK);
+            inimigo.setAnimacaoAtual(
+                manterBansheeOculta
+                    ? MonstroAnimacaoTipo.HIDDEN
+                    : MonstroAnimacaoTipo.WALK
+            );
         } else {
             inimigo.setEstado(MonstroEstado.PARADO);
-            inimigo.setAnimacaoAtual(MonstroAnimacaoTipo.IDLE);
+            inimigo.setAnimacaoAtual(
+                manterBansheeOculta
+                    ? MonstroAnimacaoTipo.HIDDEN
+                    : MonstroAnimacaoTipo.IDLE
+            );
         }
     }
 
@@ -699,20 +1005,51 @@ public class MonstroController {
             RAIO_COLISAO * 2f
         );
 
-        // Inimigos e jogador consultam os mesmos retângulos da camada Colisões.
         return !mapRenderer.verificarColisao(hitbox);
     }
 
     private String resolverNomeMonstro(String tipo) {
-
-        String tipoNormalizado = tipo.trim().toLowerCase(Locale.ROOT);
-
+        String tipoNormalizado = normalizarNomeMonstro(tipo);
         if (tipoNormalizado.isEmpty()) {
             return "";
         }
-
         return tipoNormalizado.substring(0, 1).toUpperCase(Locale.ROOT)
             + tipoNormalizado.substring(1);
+    }
+
+    /**
+     * Normaliza os nomes vindos do Tiled e do banco usando a mesma regra.
+     * Também resolve o nome alternativo do Elemental de Fogo.
+     */
+    private String normalizarNomeMonstro(String nome) {
+        if (nome == null) {
+            return "";
+        }
+
+        String normalizado = Normalizer.normalize(
+            nome.trim().toLowerCase(Locale.ROOT),
+            Normalizer.Form.NFD
+        ).replaceAll("\\p{M}", "")
+            .replace('_', ' ')
+            .replace('-', ' ')
+            .replaceAll("\\s+", " ")
+            .trim();
+
+        if (normalizado.equals("mimico")) {
+            return "mimic";
+        }
+
+        if (normalizado.equals("elemental fogo")
+            || normalizado.equals("elemental de fogo")
+            || normalizado.equals("espirito fogo")) {
+            return "espirito de fogo";
+        }
+
+        if (normalizado.equals("caveira fogo")) {
+            return "caveira de fogo";
+        }
+
+        return normalizado;
     }
 
     public List<MonstroModel> getInimigos() {

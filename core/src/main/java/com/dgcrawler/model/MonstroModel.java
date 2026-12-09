@@ -7,6 +7,8 @@ import com.dgcrawler.backend.model.Monstro;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.text.Normalizer;
+import java.util.Locale;
 
 public class MonstroModel {
 
@@ -21,6 +23,8 @@ public class MonstroModel {
     private MonstroDirecao direcao;
 
     private float tempoAnimacao;
+    private boolean revelado;
+    private boolean bansheeRevelada;
 
     private final List<Vector2> pontosRota;
     private int indicePontoRota;
@@ -45,10 +49,61 @@ public class MonstroModel {
         this.direcao = MonstroDirecao.DOWN;
 
         this.tempoAnimacao = 0;
+        this.revelado = false;
+        this.bansheeRevelada = false;
 
         this.pontosRota = new ArrayList<>();
         this.indicePontoRota = 0;
         this.sentidoRota = 1;
+    }
+
+
+    /**
+     * Identifica o Mímico independentemente de o nome salvo ser "Mimic",
+     * "Mimico" ou "Mímico".
+     */
+    public boolean isMimico() {
+        String nome = monstro.getNomeMonstro();
+
+        if (nome == null) {
+            return false;
+        }
+
+        String normalizado = Normalizer.normalize(
+            nome.trim().toLowerCase(Locale.ROOT),
+            Normalizer.Form.NFD
+        ).replaceAll("\\p{M}", "");
+
+        return normalizado.equals("mimic")
+            || normalizado.equals("mimico");
+    }
+
+    public boolean isRevelado() {
+        return revelado;
+    }
+
+    /** Indica se a Banshee já concluiu a animação de surgimento. */
+    public boolean isBansheeRevelada() {
+        return bansheeRevelada;
+    }
+
+    /** Atualiza a visibilidade da Banshee sem interferir no estado do Mímico. */
+    public void setBansheeRevelada(boolean bansheeRevelada) {
+        this.bansheeRevelada = bansheeRevelada;
+    }
+
+    /** Marca o Mímico como revelado e seleciona seu quadro de alerta. */
+    public void revelar() {
+        if (!isMimico() || revelado) {
+            return;
+        }
+
+        revelado = true;
+
+        if (estado != MonstroEstado.EM_COMBATE
+            && estado != MonstroEstado.DERROTADO) {
+            setAnimacaoAtual(MonstroAnimacaoTipo.REVELADO);
+        }
     }
 
     public void reiniciarTempoAnimacao() {

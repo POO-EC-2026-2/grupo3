@@ -48,12 +48,14 @@ public class MapRenderer {
     private static final String NOME_CAMADA_TRANSICAO = "Transição";
     private static final String NOME_CAMADA_SPAWN = "SpawnInimigos";
     private static final String NOME_CAMADA_PATHING = "Pathing";
+    private static final String NOME_CAMADA_FOGUEIRAS = "Fogueiras";
 
     private TiledMap mapa;
     private OrthogonalTiledMapRenderer renderizadorMapa;
     private MapLayer camadaColisoes;
     private MapLayer camadaSpawnInimigos;
     private Array<Rectangle> colisoes = new Array<>();
+    private Array<Rectangle> fogueiras = new Array<>();
     private Array<RectangleMapObject> transicoes = new Array<>();
     private MapLayer camadaPathing;
 
@@ -88,6 +90,7 @@ public class MapRenderer {
 
         colisoes.clear();
         transicoes.clear();
+        fogueiras.clear();
 
         camadaColisoes = mapa.getLayers().get(NOME_CAMADA_COLISOES);
 
@@ -110,6 +113,20 @@ public class MapRenderer {
 
         camadaPathing = mapa.getLayers().get(NOME_CAMADA_PATHING);
         camadaSpawnInimigos = mapa.getLayers().get(NOME_CAMADA_SPAWN);
+
+        // A camada é opcional: somente mapas com fogueiras precisam dela.
+        MapLayer camadaFogueiras =
+            mapa.getLayers().get(NOME_CAMADA_FOGUEIRAS);
+
+        if (camadaFogueiras != null) {
+            for (MapObject objeto : camadaFogueiras.getObjects()) {
+                if (objeto instanceof RectangleMapObject) {
+                    fogueiras.add(
+                        ((RectangleMapObject) objeto).getRectangle()
+                    );
+                }
+            }
+        }
 
         // Alguns mapas usam "Transições" e outros usam "Transição".
         MapLayer camadaTransicoes =
@@ -274,6 +291,10 @@ public class MapRenderer {
         return mapaAtual;
     }
 
+    public String getIdMapaAtual() {
+        return IDS_MAPAS[mapaAtual];
+    }
+
     public void trocarParaMapa(int indiceDestino) {
 
         if (indiceDestino < 0 || indiceDestino >= Mapas.length) {
@@ -289,6 +310,16 @@ public class MapRenderer {
 
         trocarMapa(Mapas[indiceDestino]);
         mapaAtual = indiceDestino;
+    }
+
+    public boolean estaSobreFogueira(Rectangle hitboxJogador) {
+        for (Rectangle areaFogueira : fogueiras) {
+            if (hitboxJogador.overlaps(areaFogueira)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public boolean verificarColisao(Rectangle hitboxJogador) {

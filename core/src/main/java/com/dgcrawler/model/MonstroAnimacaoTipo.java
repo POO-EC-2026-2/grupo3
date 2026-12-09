@@ -6,6 +6,9 @@ public enum MonstroAnimacaoTipo {
     RUN,
     SLEEP,
     WAKE_UP,
+    VANISH,
+    HIDDEN,
+    REVELADO,
     ATTACK,
     HURT,
     DEATH

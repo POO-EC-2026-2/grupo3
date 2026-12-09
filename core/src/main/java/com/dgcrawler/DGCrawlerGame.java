@@ -3,6 +3,7 @@ package com.dgcrawler;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.dgcrawler.view.screens.MainMenuScreen;
+import com.dgcrawler.model.GameSession;
 import com.dgcrawler.backend.database.DatabaseManager;
 import com.dgcrawler.backend.database.GameDataInitializer;
 import java.sql.SQLException;
@@ -11,6 +12,7 @@ public class DGCrawlerGame extends Game {
 
     private DatabaseManager databaseManager;
     private GameDataInitializer gameDataInitializer;
+    private final GameSession gameSession = new GameSession();
 
     @Override
     public void create() {
@@ -28,8 +30,10 @@ public class DGCrawlerGame extends Game {
                 new GameDataInitializer(databaseManager);
 
             gameDataInitializer.inicializarHabilidadesIniciais();
-            gameDataInitializer.inicializarJogadorInicial();
+
             gameDataInitializer.inicializarMonstrosIniciais();
+
+            gameDataInitializer.inicializarJogadorInicial();
 
         } catch (SQLException e) {
 
@@ -47,6 +51,10 @@ public class DGCrawlerGame extends Game {
         return databaseManager;
     }
 
+    public GameSession getGameSession() {
+        return gameSession;
+    }
+
     public void iniciarNovoJogo() {
         if (gameDataInitializer == null) {
             throw new IllegalStateException(
@@ -55,6 +63,7 @@ public class DGCrawlerGame extends Game {
         }
 
         gameDataInitializer.iniciarNovoJogo();
+        gameSession.iniciarNovaSessao();
     }
 
     @Override
