@@ -21,6 +21,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
+import com.dgcrawler.audio.AudioSettings;
 import com.dgcrawler.backend.model.Habilidade;
 
 import java.util.List;
@@ -153,7 +154,6 @@ public class CombatInterface {
         texturaEfeitoPoison = carregarIconeEfeito("combate/poison.png");
         texturaEfeitoStun = carregarIconeEfeito("combate/stun.png");
 
-        // Mantém intacta a integração de áudio já existente.
         somAcerto = Gdx.audio.newSound(
             Gdx.files.internal("sons/acerto.ogg")
         );
@@ -170,7 +170,7 @@ public class CombatInterface {
 
     public void tocarSomAcerto() {
         if (somAcerto != null) {
-            somAcerto.play();
+            AudioSettings.tocarSom(somAcerto);
         }
     }
 
@@ -510,7 +510,6 @@ public class CombatInterface {
 
                     ocultarDetalhesHabilidade();
                     painelHabilidades.setVisible(false);
-                    tocarSomAcerto();
 
                     if (onSkillSelected != null) {
                         onSkillSelected.accept(indice);

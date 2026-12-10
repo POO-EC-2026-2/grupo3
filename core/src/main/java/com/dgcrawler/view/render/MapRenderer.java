@@ -12,6 +12,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import com.dgcrawler.audio.AudioSettings;
 
 import java.util.Locale;
 
@@ -130,7 +131,8 @@ public class MapRenderer {
 
         // Não reinicia a música quando dois mapas consecutivos usam o mesmo arquivo.
         if (caminhoDesejado.equals(caminhoMusicaAtual) && musicaAtual != null) {
-            if (!musicaAtual.isPlaying()) {
+            AudioSettings.registrarMusica(musicaAtual);
+            if (AudioSettings.isMusicaLigada() && !musicaAtual.isPlaying()) {
                 musicaAtual.play();
             }
             return;
@@ -146,12 +148,16 @@ public class MapRenderer {
 
         musicaAtual = Gdx.audio.newMusic(Gdx.files.internal(caminhoDesejado));
         musicaAtual.setLooping(true);
-        musicaAtual.setVolume(volumeMusica);
-        musicaAtual.play();
+        musicaAtual.setVolume(AudioSettings.getVolumeMusicaEfetivo());
+        AudioSettings.registrarMusica(musicaAtual);
+        if (AudioSettings.isMusicaLigada()) {
+            musicaAtual.play();
+        }
         caminhoMusicaAtual = caminhoDesejado;
     }
 
     public static void pararMusica() {
+        AudioSettings.registrarMusica(null);
         if (musicaAtual != null) {
             musicaAtual.stop();
             musicaAtual.dispose();
@@ -162,9 +168,7 @@ public class MapRenderer {
 
     public void setVolumeMusica(float volume) {
         this.volumeMusica = Math.max(0f, Math.min(1f, volume));
-        if (musicaAtual != null) {
-            musicaAtual.setVolume(this.volumeMusica);
-        }
+        AudioSettings.setVolumeMusica(this.volumeMusica);
     }
 
     private void carregarMapa(String caminhoMapa) {
@@ -529,8 +533,6 @@ public class MapRenderer {
     }
 
     public void dispose() {
-        pararMusica();
-
         pararMusica();
 
         if (renderizadorMapa != null) {

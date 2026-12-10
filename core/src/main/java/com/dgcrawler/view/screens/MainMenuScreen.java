@@ -3,31 +3,26 @@ package com.dgcrawler.view.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-
-import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-
 import com.dgcrawler.DGCrawlerGame;
+import com.dgcrawler.audio.AudioSettings;
 import com.dgcrawler.view.ui.MainMenuTheme;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 
 public class MainMenuScreen implements Screen {
 
@@ -42,6 +37,11 @@ public class MainMenuScreen implements Screen {
     private Texture buttonPressedTexture;
     private Texture decorationTexture;
     private Image backgroundImage;
+
+    private Table botoesPrincipais;
+    private Table botoesOpcoes;
+    private TextButton botaoMusica;
+    private TextButton botaoSons;
 
     public MainMenuScreen(DGCrawlerGame game) {
         this.game = game;
@@ -93,6 +93,7 @@ public class MainMenuScreen implements Screen {
         criarTexturas();
 
         criarInterface();
+        mostrarBotoesPrincipais();
     }
 
     private void criarTexturas() {
@@ -162,7 +163,6 @@ public class MainMenuScreen implements Screen {
         subtitleStyle.fontColor =
             MainMenuTheme.PRIMARY_TEXT.cpy();
 
-
         Label.LabelStyle footerStyle = new Label.LabelStyle();
 
         footerStyle.font = subtitleFont;
@@ -183,7 +183,6 @@ public class MainMenuScreen implements Screen {
             MainMenuTheme.FOOTER,
             footerStyle
         );
-
 
         rodape.setColor(
             MainMenuTheme.SECONDARY_TEXT
@@ -207,7 +206,12 @@ public class MainMenuScreen implements Screen {
             buttonStyle
         );
 
-        configurarAcoes(novoJogo, opcoes, sair);
+        botaoMusica = criarBotao("", buttonStyle);
+        botaoSons = criarBotao("", buttonStyle);
+        TextButton voltar = criarBotao("VOLTAR", buttonStyle);
+
+        configurarAcoes(novoJogo, opcoes, sair, voltar);
+        atualizarTextosAudio();
 
         Table root = new Table();
 
@@ -244,22 +248,50 @@ public class MainMenuScreen implements Screen {
             .padBottom(MainMenuTheme.DECORATION_BOTTOM_SPACE)
             .row();
 
-        content.add(novoJogo)
+        botoesPrincipais = new Table();
+
+        botoesPrincipais.add(novoJogo)
             .width(MainMenuTheme.BUTTON_WIDTH)
             .height(MainMenuTheme.BUTTON_HEIGHT)
             .padBottom(MainMenuTheme.BUTTON_BOTTOM_SPACE)
             .row();
 
-        content.add(opcoes)
+        botoesPrincipais.add(opcoes)
             .width(MainMenuTheme.BUTTON_WIDTH)
             .height(MainMenuTheme.BUTTON_HEIGHT)
             .padBottom(MainMenuTheme.BUTTON_BOTTOM_SPACE)
             .row();
 
-        content.add(sair)
+        botoesPrincipais.add(sair)
             .width(MainMenuTheme.BUTTON_WIDTH)
             .height(MainMenuTheme.BUTTON_HEIGHT)
             .row();
+
+        botoesOpcoes = new Table();
+
+        botoesOpcoes.add(botaoMusica)
+            .width(MainMenuTheme.BUTTON_WIDTH)
+            .height(MainMenuTheme.BUTTON_HEIGHT)
+            .padBottom(MainMenuTheme.BUTTON_BOTTOM_SPACE)
+            .row();
+
+        botoesOpcoes.add(botaoSons)
+            .width(MainMenuTheme.BUTTON_WIDTH)
+            .height(MainMenuTheme.BUTTON_HEIGHT)
+            .padBottom(MainMenuTheme.BUTTON_BOTTOM_SPACE)
+            .row();
+
+        botoesOpcoes.add(voltar)
+            .width(MainMenuTheme.BUTTON_WIDTH)
+            .height(MainMenuTheme.BUTTON_HEIGHT)
+            .row();
+
+        Stack menuStack = new Stack();
+
+        menuStack.add(botoesPrincipais);
+        menuStack.add(botoesOpcoes);
+
+        content.add(menuStack).row();
 
         root.add(content)
             .expand()
@@ -271,6 +303,46 @@ public class MainMenuScreen implements Screen {
             .padBottom(MainMenuTheme.FOOTER_BOTTOM_SPACE);
 
         stage.addActor(root);
+    }
+
+    private void mostrarBotoesPrincipais() {
+        if (botoesPrincipais != null) {
+            botoesPrincipais.setVisible(true);
+        }
+
+        if (botoesOpcoes != null) {
+            botoesOpcoes.setVisible(false);
+        }
+    }
+
+    private void mostrarBotoesOpcoes() {
+        atualizarTextosAudio();
+
+        if (botoesPrincipais != null) {
+            botoesPrincipais.setVisible(false);
+        }
+
+        if (botoesOpcoes != null) {
+            botoesOpcoes.setVisible(true);
+        }
+    }
+
+    private void atualizarTextosAudio() {
+        if (botaoMusica != null) {
+            botaoMusica.setText(
+                AudioSettings.isMusicaLigada()
+                    ? "MÚSICA: LIGADA"
+                    : "MÚSICA: DESLIGADA"
+            );
+        }
+
+        if (botaoSons != null) {
+            botaoSons.setText(
+                AudioSettings.isSonsLigados()
+                    ? "SONS: LIGADOS"
+                    : "SONS: DESLIGADOS"
+            );
+        }
     }
 
     private TextButton.TextButtonStyle criarEstiloDosBotoes() {
@@ -308,17 +380,16 @@ public class MainMenuScreen implements Screen {
             style
         );
 
-
         return botao;
     }
 
     private void configurarAcoes(
         TextButton novoJogo,
         TextButton opcoes,
-        TextButton sair
+        TextButton sair,
+        TextButton voltar
     ) {
 
-        // Novo jogo.
         novoJogo.addListener(new ChangeListener() {
 
             @Override
@@ -335,8 +406,6 @@ public class MainMenuScreen implements Screen {
             }
         });
 
-
-        // Opcoes.
         opcoes.addListener(new ChangeListener() {
 
             @Override
@@ -345,15 +414,48 @@ public class MainMenuScreen implements Screen {
                 Actor actor
             ) {
 
-                Gdx.app.log(
-                    "DG Crawler",
-                    "Menu de opcoes ainda nao implementado."
-                );
+                mostrarBotoesOpcoes();
             }
         });
 
+        botaoMusica.addListener(new ChangeListener() {
 
-        // Sair.
+            @Override
+            public void changed(
+                ChangeEvent event,
+                Actor actor
+            ) {
+
+                AudioSettings.alternarMusica();
+                atualizarTextosAudio();
+            }
+        });
+
+        botaoSons.addListener(new ChangeListener() {
+
+            @Override
+            public void changed(
+                ChangeEvent event,
+                Actor actor
+            ) {
+
+                AudioSettings.alternarSons();
+                atualizarTextosAudio();
+            }
+        });
+
+        voltar.addListener(new ChangeListener() {
+
+            @Override
+            public void changed(
+                ChangeEvent event,
+                Actor actor
+            ) {
+
+                mostrarBotoesPrincipais();
+            }
+        });
+
         sair.addListener(new ChangeListener() {
 
             @Override
