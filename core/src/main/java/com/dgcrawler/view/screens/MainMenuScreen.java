@@ -1,47 +1,57 @@
-
 package com.dgcrawler.view.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-
-import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
-
-import com.dgcrawler.DGCrawlerGame;
-import com.dgcrawler.view.ui.MainMenuTheme;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.dgcrawler.DGCrawlerGame;
+import com.dgcrawler.audio.AudioSettings;
+import com.dgcrawler.view.ui.MainMenuTheme;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
 public class MainMenuScreen implements Screen {
 
     private final DGCrawlerGame game;
+
     private Stage stage;
+
     private BitmapFont titleFont;
     private BitmapFont buttonFont;
     private BitmapFont subtitleFont;
+
     private Texture backgroundTexture;
+    private Texture backgroundImageTexture;
     private Texture buttonTexture;
     private Texture buttonHoverTexture;
     private Texture buttonPressedTexture;
     private Texture decorationTexture;
+
     private Image backgroundImage;
+
+    private Music musicaMenu;
+
+    private Table botoesPrincipais;
+    private Table botoesOpcoes;
+
+    private TextButton botaoMusica;
+    private TextButton botaoSons;
 
     public MainMenuScreen(DGCrawlerGame game) {
         this.game = game;
@@ -50,11 +60,6 @@ public class MainMenuScreen implements Screen {
     @Override
     public void show() {
 
-        FitViewport viewport = new FitViewport(
-            MainMenuTheme.VIRTUAL_WIDTH,
-            MainMenuTheme.VIRTUAL_HEIGHT
-        );
-
         stage = new Stage(
             new FitViewport(
                 MainMenuTheme.VIRTUAL_WIDTH,
@@ -62,11 +67,13 @@ public class MainMenuScreen implements Screen {
             )
         );
 
-        backgroundTexture = new Texture(
+        iniciarMusicaMenu();
+
+        backgroundImageTexture = new Texture(
             Gdx.files.internal("ui/main_menu/background.png")
         );
 
-        backgroundImage = new Image(backgroundTexture);
+        backgroundImage = new Image(backgroundImageTexture);
         backgroundImage.setFillParent(true);
 
         Gdx.input.setInputProcessor(stage);
@@ -93,6 +100,22 @@ public class MainMenuScreen implements Screen {
         criarTexturas();
 
         criarInterface();
+        mostrarBotoesPrincipais();
+    }
+
+    private void iniciarMusicaMenu() {
+
+        if (musicaMenu != null) {
+            return;
+        }
+
+        musicaMenu = Gdx.audio.newMusic(
+            Gdx.files.internal("musicas/Menu.mp3")
+        );
+
+        musicaMenu.setLooping(true);
+
+        AudioSettings.registrarMusica(musicaMenu);
     }
 
     private void criarTexturas() {
@@ -119,11 +142,11 @@ public class MainMenuScreen implements Screen {
     }
 
     private BitmapFont carregarFonte(String caminho, int tamanho) {
-
         return getBitmapFont(caminho, tamanho);
     }
 
     public static BitmapFont getBitmapFont(String caminho, int tamanho) {
+
         FreeTypeFontGenerator generator =
             new FreeTypeFontGenerator(Gdx.files.internal(caminho));
 
@@ -137,7 +160,7 @@ public class MainMenuScreen implements Screen {
 
         parameter.characters =
             FreeTypeFontGenerator.DEFAULT_CHARS +
-                "áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ";
+                "áàâãéêíóôõúçÁÀÂÃÉÊÍÓÕÚÇ";
 
         BitmapFont fonte = generator.generateFont(parameter);
 
@@ -147,8 +170,6 @@ public class MainMenuScreen implements Screen {
     }
 
     private void criarInterface() {
-
-        Label.LabelStyle labelStyle = new Label.LabelStyle();
 
         Label.LabelStyle titleStyle = new Label.LabelStyle();
 
@@ -161,7 +182,6 @@ public class MainMenuScreen implements Screen {
         subtitleStyle.font = subtitleFont;
         subtitleStyle.fontColor =
             MainMenuTheme.PRIMARY_TEXT.cpy();
-
 
         Label.LabelStyle footerStyle = new Label.LabelStyle();
 
@@ -183,7 +203,6 @@ public class MainMenuScreen implements Screen {
             MainMenuTheme.FOOTER,
             footerStyle
         );
-
 
         rodape.setColor(
             MainMenuTheme.SECONDARY_TEXT
@@ -207,7 +226,13 @@ public class MainMenuScreen implements Screen {
             buttonStyle
         );
 
-        configurarAcoes(novoJogo, opcoes, sair);
+        botaoMusica = criarBotao("", buttonStyle);
+        botaoSons = criarBotao("", buttonStyle);
+
+        TextButton voltar = criarBotao("VOLTAR", buttonStyle);
+
+        configurarAcoes(novoJogo, opcoes, sair, voltar);
+        atualizarTextosAudio();
 
         Table root = new Table();
 
@@ -244,22 +269,50 @@ public class MainMenuScreen implements Screen {
             .padBottom(MainMenuTheme.DECORATION_BOTTOM_SPACE)
             .row();
 
-        content.add(novoJogo)
+        botoesPrincipais = new Table();
+
+        botoesPrincipais.add(novoJogo)
             .width(MainMenuTheme.BUTTON_WIDTH)
             .height(MainMenuTheme.BUTTON_HEIGHT)
             .padBottom(MainMenuTheme.BUTTON_BOTTOM_SPACE)
             .row();
 
-        content.add(opcoes)
+        botoesPrincipais.add(opcoes)
             .width(MainMenuTheme.BUTTON_WIDTH)
             .height(MainMenuTheme.BUTTON_HEIGHT)
             .padBottom(MainMenuTheme.BUTTON_BOTTOM_SPACE)
             .row();
 
-        content.add(sair)
+        botoesPrincipais.add(sair)
             .width(MainMenuTheme.BUTTON_WIDTH)
             .height(MainMenuTheme.BUTTON_HEIGHT)
             .row();
+
+        botoesOpcoes = new Table();
+
+        botoesOpcoes.add(botaoMusica)
+            .width(MainMenuTheme.BUTTON_WIDTH)
+            .height(MainMenuTheme.BUTTON_HEIGHT)
+            .padBottom(MainMenuTheme.BUTTON_BOTTOM_SPACE)
+            .row();
+
+        botoesOpcoes.add(botaoSons)
+            .width(MainMenuTheme.BUTTON_WIDTH)
+            .height(MainMenuTheme.BUTTON_HEIGHT)
+            .padBottom(MainMenuTheme.BUTTON_BOTTOM_SPACE)
+            .row();
+
+        botoesOpcoes.add(voltar)
+            .width(MainMenuTheme.BUTTON_WIDTH)
+            .height(MainMenuTheme.BUTTON_HEIGHT)
+            .row();
+
+        Stack menuStack = new Stack();
+
+        menuStack.add(botoesPrincipais);
+        menuStack.add(botoesOpcoes);
+
+        content.add(menuStack).row();
 
         root.add(content)
             .expand()
@@ -271,6 +324,49 @@ public class MainMenuScreen implements Screen {
             .padBottom(MainMenuTheme.FOOTER_BOTTOM_SPACE);
 
         stage.addActor(root);
+    }
+
+    private void mostrarBotoesPrincipais() {
+
+        if (botoesPrincipais != null) {
+            botoesPrincipais.setVisible(true);
+        }
+
+        if (botoesOpcoes != null) {
+            botoesOpcoes.setVisible(false);
+        }
+    }
+
+    private void mostrarBotoesOpcoes() {
+
+        atualizarTextosAudio();
+
+        if (botoesPrincipais != null) {
+            botoesPrincipais.setVisible(false);
+        }
+
+        if (botoesOpcoes != null) {
+            botoesOpcoes.setVisible(true);
+        }
+    }
+
+    private void atualizarTextosAudio() {
+
+        if (botaoMusica != null) {
+            botaoMusica.setText(
+                AudioSettings.isMusicaLigada()
+                    ? "MÚSICA: LIGADA"
+                    : "MÚSICA: DESLIGADA"
+            );
+        }
+
+        if (botaoSons != null) {
+            botaoSons.setText(
+                AudioSettings.isSonsLigados()
+                    ? "SONS: LIGADOS"
+                    : "SONS: DESLIGADOS"
+            );
+        }
     }
 
     private TextButton.TextButtonStyle criarEstiloDosBotoes() {
@@ -308,6 +404,20 @@ public class MainMenuScreen implements Screen {
             style
         );
 
+        // O som é executado no clique, antes da ação do botão.
+        // Assim, o botão de mutar também consegue tocar o último som
+        // antes de desativar os efeitos sonoros.
+        botao.addCaptureListener(new ClickListener() {
+
+            @Override
+            public void clicked(
+                InputEvent event,
+                float x,
+                float y
+            ) {
+                AudioSettings.tocarBotoes();
+            }
+        });
 
         return botao;
     }
@@ -315,10 +425,10 @@ public class MainMenuScreen implements Screen {
     private void configurarAcoes(
         TextButton novoJogo,
         TextButton opcoes,
-        TextButton sair
+        TextButton sair,
+        TextButton voltar
     ) {
 
-        // Novo jogo.
         novoJogo.addListener(new ChangeListener() {
 
             @Override
@@ -335,8 +445,6 @@ public class MainMenuScreen implements Screen {
             }
         });
 
-
-        // Opcoes.
         opcoes.addListener(new ChangeListener() {
 
             @Override
@@ -345,15 +453,48 @@ public class MainMenuScreen implements Screen {
                 Actor actor
             ) {
 
-                Gdx.app.log(
-                    "DG Crawler",
-                    "Menu de opcoes ainda nao implementado."
-                );
+                mostrarBotoesOpcoes();
             }
         });
 
+        botaoMusica.addListener(new ChangeListener() {
 
-        // Sair.
+            @Override
+            public void changed(
+                ChangeEvent event,
+                Actor actor
+            ) {
+
+                AudioSettings.alternarMusica();
+                atualizarTextosAudio();
+            }
+        });
+
+        botaoSons.addListener(new ChangeListener() {
+
+            @Override
+            public void changed(
+                ChangeEvent event,
+                Actor actor
+            ) {
+
+                AudioSettings.alternarSons();
+                atualizarTextosAudio();
+            }
+        });
+
+        voltar.addListener(new ChangeListener() {
+
+            @Override
+            public void changed(
+                ChangeEvent event,
+                Actor actor
+            ) {
+
+                mostrarBotoesPrincipais();
+            }
+        });
+
         sair.addListener(new ChangeListener() {
 
             @Override
@@ -420,13 +561,24 @@ public class MainMenuScreen implements Screen {
     @Override
     public void dispose() {
 
+        if (musicaMenu != null) {
+            AudioSettings.liberarMusica(musicaMenu);
+            musicaMenu = null;
+        }
+
         if (stage != null) {
             stage.dispose();
             stage = null;
         }
 
+        if (backgroundImageTexture != null) {
+            backgroundImageTexture.dispose();
+            backgroundImageTexture = null;
+        }
+
         if (backgroundTexture != null) {
             backgroundTexture.dispose();
+            backgroundTexture = null;
         }
 
         if (titleFont != null) {
@@ -442,11 +594,6 @@ public class MainMenuScreen implements Screen {
         if (subtitleFont != null) {
             subtitleFont.dispose();
             subtitleFont = null;
-        }
-
-        if (backgroundTexture != null) {
-            backgroundTexture.dispose();
-            backgroundTexture = null;
         }
 
         if (buttonTexture != null) {

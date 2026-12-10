@@ -12,6 +12,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import com.dgcrawler.audio.AudioSettings;
 
 import java.util.Locale;
 
@@ -87,8 +88,8 @@ public class MapRenderer {
 
     private Rectangle areaEspantalhoTutorial;
 
-    private Music musicaAtual;
-    private String caminhoMusicaAtual;
+    private static Music musicaAtual;
+    private static String caminhoMusicaAtual;
     private float volumeMusica = 0.5f;
 
     private float larguraMapa;
@@ -130,7 +131,8 @@ public class MapRenderer {
 
         // Não reinicia a música quando dois mapas consecutivos usam o mesmo arquivo.
         if (caminhoDesejado.equals(caminhoMusicaAtual) && musicaAtual != null) {
-            if (!musicaAtual.isPlaying()) {
+            AudioSettings.registrarMusica(musicaAtual);
+            if (AudioSettings.isMusicaLigada() && !musicaAtual.isPlaying()) {
                 musicaAtual.play();
             }
             return;
@@ -146,12 +148,16 @@ public class MapRenderer {
 
         musicaAtual = Gdx.audio.newMusic(Gdx.files.internal(caminhoDesejado));
         musicaAtual.setLooping(true);
-        musicaAtual.setVolume(volumeMusica);
-        musicaAtual.play();
+        musicaAtual.setVolume(AudioSettings.getVolumeMusicaEfetivo());
+        AudioSettings.registrarMusica(musicaAtual);
+        if (AudioSettings.isMusicaLigada()) {
+            musicaAtual.play();
+        }
         caminhoMusicaAtual = caminhoDesejado;
     }
 
-    public void pararMusica() {
+    public static void pararMusica() {
+        AudioSettings.registrarMusica(null);
         if (musicaAtual != null) {
             musicaAtual.stop();
             musicaAtual.dispose();
@@ -162,9 +168,7 @@ public class MapRenderer {
 
     public void setVolumeMusica(float volume) {
         this.volumeMusica = Math.max(0f, Math.min(1f, volume));
-        if (musicaAtual != null) {
-            musicaAtual.setVolume(this.volumeMusica);
-        }
+        AudioSettings.setVolumeMusica(this.volumeMusica);
     }
 
     private void carregarMapa(String caminhoMapa) {
@@ -331,10 +335,6 @@ public class MapRenderer {
         return -1;
     }
 
-    /**
-     * Converte o texto configurado no Tiled para o índice do mapa.
-     * Aceita tanto "destino: exterior2" quanto os nomes antigos sem prefixo.
-     */
     private int localizarMapaDestino(String valorPropriedade) {
         if (valorPropriedade == null || valorPropriedade.isBlank()) {
             return -1;
@@ -361,7 +361,6 @@ public class MapRenderer {
             }
         }
 
-        // Compatibilidade com os nomes que já estão gravados nos arquivos TMX.
         switch (identificador) {
             case "undeadcriptyhall":
             case "undeadcrypthall":

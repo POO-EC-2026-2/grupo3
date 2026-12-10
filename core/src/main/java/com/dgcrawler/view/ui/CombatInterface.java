@@ -1,7 +1,6 @@
 package com.dgcrawler.view.ui;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -21,6 +20,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
+import com.badlogic.gdx.utils.viewport.Viewport;
 import com.dgcrawler.backend.model.Habilidade;
 
 import java.util.List;
@@ -41,12 +41,9 @@ public class CombatInterface {
     private Texture texturaVazio;
     private Texture texturaInventario;
 
-    // Ícones usados no painel de detalhes das habilidades.
     private Texture texturaEfeitoBurn;
     private Texture texturaEfeitoPoison;
     private Texture texturaEfeitoStun;
-
-    private Sound somAcerto;
 
     private BarraSegmentada barraHp;
     private BarraSegmentada barraStm;
@@ -138,7 +135,6 @@ public class CombatInterface {
             Texture.TextureFilter.Nearest
         );
 
-        // Carrega a imagem personalizada do marcador.
         texturaMarcador = new Texture(
             Gdx.files.internal("inventario/marcador.png")
         );
@@ -148,15 +144,9 @@ public class CombatInterface {
             Texture.TextureFilter.Nearest
         );
 
-        // Estes são os mesmos ícones de status utilizados no jogo.
         texturaEfeitoBurn = carregarIconeEfeito("combate/burn.png");
         texturaEfeitoPoison = carregarIconeEfeito("combate/poison.png");
         texturaEfeitoStun = carregarIconeEfeito("combate/stun.png");
-
-        // Mantém intacta a integração de áudio já existente.
-        somAcerto = Gdx.audio.newSound(
-            Gdx.files.internal("sons/acerto.ogg")
-        );
     }
 
     private Texture carregarIconeEfeito(String caminho) {
@@ -166,12 +156,6 @@ public class CombatInterface {
             Texture.TextureFilter.Nearest
         );
         return textura;
-    }
-
-    public void tocarSomAcerto() {
-        if (somAcerto != null) {
-            somAcerto.play();
-        }
     }
 
     private Texture criarTextura(Color cor) {
@@ -289,7 +273,6 @@ public class CombatInterface {
             "ATAQUE",
             buttonStyle,
             () -> {
-                tocarSomAcerto();
                 if (onAttack != null) {
                     onAttack.run();
                 }
@@ -397,7 +380,6 @@ public class CombatInterface {
                     alvoSelecionado = indice;
 
                     setSelecaoAlvoAtiva(false);
-                    tocarSomAcerto();
 
                     if (onTargetSelected != null) {
                         onTargetSelected.accept(indice);
@@ -510,7 +492,6 @@ public class CombatInterface {
 
                     ocultarDetalhesHabilidade();
                     painelHabilidades.setVisible(false);
-                    tocarSomAcerto();
 
                     if (onSkillSelected != null) {
                         onSkillSelected.accept(indice);
@@ -561,7 +542,6 @@ public class CombatInterface {
         painelDetalhesHabilidade.setTouchable(Touchable.disabled);
         painelDetalhesHabilidade.setVisible(false);
 
-        // É adicionado depois do painel de habilidades para ficar desenhado à frente.
         stage.addActor(painelDetalhesHabilidade);
     }
 
@@ -584,12 +564,14 @@ public class CombatInterface {
             .width(162)
             .left()
             .padBottom(7);
+
         painelDetalhesHabilidade.row();
 
         adicionarLinhaDetalhe("Dano: " + habilidade.getDano());
         adicionarLinhaDetalhe("Custo: " + habilidade.getCusto() + " STM");
 
         String tipo = habilidade.getTipo();
+
         if (tipo != null && !tipo.isBlank()) {
             adicionarLinhaDetalhe("Tipo: " + tipo);
         }
@@ -639,6 +621,7 @@ public class CombatInterface {
             .width(162)
             .left()
             .padBottom(5);
+
         painelDetalhesHabilidade.row();
     }
 
@@ -658,6 +641,7 @@ public class CombatInterface {
             .size(16, 16)
             .padRight(6)
             .left();
+
         linha.add(texto)
             .width(138)
             .left();
@@ -666,6 +650,7 @@ public class CombatInterface {
             .width(162)
             .left()
             .padBottom(5);
+
         painelDetalhesHabilidade.row();
     }
 
@@ -753,7 +738,6 @@ public class CombatInterface {
             }
         );
 
-        // Marcador visual usando a imagem personalizada.
         marcadorArma = new Image(
             criarDrawable(texturaMarcador)
         );
@@ -1123,15 +1107,15 @@ public class CombatInterface {
             );
         }
 
-        // Se a lista mudou enquanto o cursor estava sobre um botão, atualiza
-        // os dados exibidos para não deixar informações antigas na tela.
         if (painelDetalhesHabilidade.isVisible()) {
             ocultarDetalhesHabilidade();
         }
     }
 
     public void setVisible(boolean visible) {
+
         stage.getRoot().setVisible(visible);
+
         if (!visible) {
             ocultarDetalhesHabilidade();
         }
@@ -1180,10 +1164,6 @@ public class CombatInterface {
 
         if (texturaEfeitoStun != null) {
             texturaEfeitoStun.dispose();
-        }
-
-        if (somAcerto != null) {
-            somAcerto.dispose();
         }
     }
 

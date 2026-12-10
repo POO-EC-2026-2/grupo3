@@ -1,0 +1,44 @@
+@startuml
+title Diagrama de Sequência - Ataque do Monstro
+
+participant "Controller" as controller
+participant "inimigo: Monstro" as monstro
+participant "HabilidadeRepository" as hRepo
+participant "jogador: Player" as player
+
+== Seleção da Habilidade ==
+
+controller -> monstro : atacar(jogador)
+activate monstro
+
+note right of monstro
+  Filtra slots válidos (ataque1..ataque4 > 0)
+  e sorteia um idHabilidade aleatoriamente
+end note
+
+monstro -> hRepo : loadFromId(idHabilidade)
+activate hRepo
+hRepo --> monstro : habilidade
+deactivate hRepo
+
+== Execução do Ataque ==
+
+note right of monstro
+  Rola dado 20 contra agility do jogador
+  (se dado <= agility, retorna 0)
+end note
+
+monstro -> player : setHp(hp - dano)
+activate player
+player --> monstro
+deactivate player
+
+note right of monstro
+  Aplica efeitos especiais da habilidade
+  (burn, poison, stun, lifesteal, stmSteal)
+  e fecha conexão com rpg.db
+end note
+
+monstro --> controller : dano
+deactivate monstro
+@enduml

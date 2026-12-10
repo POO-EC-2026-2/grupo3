@@ -1,0 +1,41 @@
+@startuml
+title Diagrama de Casos de Uso - Monstro
+
+left to right direction
+
+actor "Monstro" as monstro
+
+rectangle "Sistema RPG" {
+
+    usecase "Executar Turno" as uc_turno
+    usecase "Verificar Atordoamento" as uc_stun
+    usecase "Atacar Jogador" as uc_atacar
+    usecase "Sortear Ataque" as uc_sortear
+    usecase "Ataque1" as uc_ataque1
+    usecase "Ataque2" as uc_ataque2
+    usecase "Ataque3" as uc_ataque3
+    usecase "Ataque4" as uc_ataque4
+    usecase "Testar Esquiva" as uc_esquiva
+    usecase "Aplicar Dano e Efeitos" as uc_dano
+
+    usecase "Salvar Dados" as uc_salvar
+}
+
+monstro --> uc_turno
+
+uc_turno ..> uc_stun
+uc_turno ..> uc_atacar
+
+uc_atacar ..> uc_sortear
+uc_atacar ..> uc_esquiva
+uc_atacar ..> uc_dano
+
+uc_sortear ..> uc_ataque1
+uc_sortear ..> uc_ataque2
+uc_sortear ..> uc_ataque3
+uc_sortear ..> uc_ataque4
+
+uc_stun ..> uc_salvar
+uc_dano ..> uc_salvar
+
+@enduml

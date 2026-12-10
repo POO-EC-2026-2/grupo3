@@ -162,8 +162,8 @@ public class GameDataInitializer {
             ),
 
             new Monstro(
-                "Dragão", "Blunt",
-                90, 2, 10,
+                "Dragão", "Slash",
+                105, 5, 10,
                 16, 16, 17, 17
             ),
 
@@ -180,8 +180,8 @@ public class GameDataInitializer {
             ),
 
             new Monstro(
-                "Beholder", "Slash",
-                60, 9, 10,
+                "Beholder", "Blunt",
+                75, 9, 10,
                 21, 22, 23, 24
             ),
 
@@ -321,7 +321,7 @@ public class GameDataInitializer {
             new Habilidade(2, false, false, false, false, false,
                 "Slash", "Corte Forte", 1),
 
-            new Habilidade(3, true, false, false, false, false,
+            new Habilidade(5, true, false, false, false, false,
                 "Slash", "Corte Heroico", 4),
 
             new Habilidade(10, false, true, false, false, false,
@@ -333,7 +333,7 @@ public class GameDataInitializer {
             new Habilidade(3, false, false, false, false, false,
                 "Blunt", "Varredura de Impacto", 1),
 
-            new Habilidade(4, true, false, false, false, false,
+            new Habilidade(5, true, false, false, false, false,
                 "Blunt", "Quebra-Escudo", 4),
 
             new Habilidade(10, true, false, false, false, false,
@@ -363,7 +363,7 @@ public class GameDataInitializer {
             new Habilidade(4, false, true, false, false, false,
                 "Slash", "Cinzas de guerra", 0),
 
-            new Habilidade(5, false, false, true, false, false,
+            new Habilidade(5, false, false, false, false, false,
                 "Slash", "Penumbra", 0),
 
             new Habilidade(4, false, true, false, false, false,

@@ -1,3 +1,10 @@
+characters/player/Knight/knight_attack1-Sheet.png
+characters/player/Knight/knight_attack2-Sheet.png
+characters/player/Knight/knight_attacks_combined-Sheet.png
+characters/player/Knight/knight_defeated-Sheet.png
+characters/player/Knight/knight_hurt-Sheet.png
+characters/player/Knight/knight_idle.png
+characters/player/Knight/knight_walk-Sheet.png
 characters/player/idle_down_batalhaES.png
 characters/player/idle_down_batalhaMA.png
 characters/player/idle_down_espada.png
@@ -35,6 +42,7 @@ combate/ataquemartelo3.png
 combate/burn.png
 combate/poison.png
 combate/stun.png
+data/rpg.db
 enemies/banshee/Banshee_idle.png
 enemies/banshee/Banshee_surgimento.png
 enemies/banshee/banshee_death.png
@@ -46,6 +54,7 @@ enemies/caveira de fogo/caveira_fogo_idle.png
 enemies/dragão/flying_dragon-red.png
 enemies/elemental de fogo/elemental_fogo_death.png
 enemies/elemental de fogo/elemental_fogo_idle.png
+enemies/esqueleto/Skeleton_1-NoOutline.png
 enemies/esqueleto/esqueleto_death.png
 enemies/esqueleto/esqueleto_idle.png
 enemies/ghoul/Ghoul_Big_Down_Idle-Sheet6.png
@@ -634,13 +643,20 @@ maps/ambiente.tmx
 maps/mainlevbuild01.tsx
 maps/teste.tmx
 maps/tl_dungeon.tsx
+musicas/Creditos.mp3
+musicas/Menu.mp3
 musicas/boss.mp3
 musicas/boss2.mp3
 musicas/crypt.mp3
 musicas/depths.mp3
 musicas/dragon_cave.mp3
 musicas/exterior.mp3
-sons/acerto.ogg
+sons/Botoes.mp3
+sons/Death.mp3
+sons/Espada.mp3
+sons/Hurt.mp3
+sons/Martelo.mp3
+sons/Miss.mp3
 tutorial/Corvo_tutorial.png
 tutorial/espantalho_tutorial.png
 ui/font-list.fnt

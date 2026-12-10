@@ -1,4 +1,3 @@
-
 package com.dgcrawler.view.ui;
 
 import com.badlogic.gdx.Gdx;
@@ -7,16 +6,20 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+
+import com.dgcrawler.audio.AudioSettings;
 
 import static com.dgcrawler.view.screens.MainMenuScreen.getBitmapFont;
 
@@ -35,11 +38,18 @@ public class PauseMenuOverlay {
     private final Runnable onMainMenu;
     private final Runnable onExit;
 
+    private Table botoesPrincipais;
+    private Table botoesOpcoes;
+
+    private TextButton botaoMusica;
+    private TextButton botaoSons;
+
     public PauseMenuOverlay(
         Runnable onResume,
         Runnable onOptions,
         Runnable onMainMenu,
-        Runnable onExit) {
+        Runnable onExit
+    ) {
 
         this.onResume = onResume;
         this.onOptions = onOptions;
@@ -61,10 +71,12 @@ public class PauseMenuOverlay {
         );
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+
         pixmap.setColor(Color.BLACK);
         pixmap.fill();
 
         dimTexture = new Texture(pixmap);
+
         pixmap.dispose();
 
         titleFont = carregarFonte("fonts/Cinzel-Bold.ttf", 96);
@@ -75,7 +87,6 @@ public class PauseMenuOverlay {
     }
 
     private BitmapFont carregarFonte(String caminho, int tamanho) {
-
         return getBitmapFont(caminho, tamanho);
     }
 
@@ -94,6 +105,7 @@ public class PauseMenuOverlay {
 
         Table painel = new Table();
         painel.setSize(260, 300);
+        painel.top();
 
         Label.LabelStyle titleStyle = new Label.LabelStyle(
             titleFont,
@@ -111,35 +123,21 @@ public class PauseMenuOverlay {
         buttonStyle.overFontColor = new Color(0.55f, 0.32f, 0.12f, 1f);
         buttonStyle.downFontColor = new Color(0.12f, 0.08f, 0.04f, 1f);
 
-        TextButton continuar = criarBotao(
-            "CONTINUAR", buttonStyle, onResume
-        );
+        criarBotoesPrincipais(buttonStyle);
+        criarBotoesOpcoes(buttonStyle);
 
-        TextButton opcoes = criarBotao(
-            "OPÇÕES", buttonStyle, onOptions
-        );
+        Stack menuStack = new Stack();
 
-        TextButton menuPrincipal = criarBotao(
-            "VOLTAR AO MENU", buttonStyle, onMainMenu
-        );
+        menuStack.add(botoesPrincipais);
+        menuStack.add(botoesOpcoes);
 
-        TextButton sair = criarBotao(
-            "SAIR DO JOGO", buttonStyle, onExit
-        );
+        botoesPrincipais.setVisible(true);
+        botoesOpcoes.setVisible(false);
 
-        painel.add(titulo).width(210).height(42).padBottom(12);
-        painel.row();
-
-        painel.add(continuar).width(210).height(34).padBottom(7);
-        painel.row();
-
-        painel.add(opcoes).width(210).height(34).padBottom(7);
-        painel.row();
-
-        painel.add(menuPrincipal).width(210).height(34).padBottom(7);
-        painel.row();
-
-        painel.add(sair).width(210).height(34);
+        painel.add(menuStack)
+            .width(210)
+            .height(200)
+            .padTop(84);
 
         Table conteudo = new Table();
         conteudo.setFillParent(true);
@@ -151,18 +149,180 @@ public class PauseMenuOverlay {
 
         stage.addActor(conteudo);
         stage.addActor(botoes);
+
+        titulo.setBounds(190, 240, 260, 42);
+
+        stage.addActor(titulo);
+    }
+
+    private void criarBotoesPrincipais(
+        TextButton.TextButtonStyle buttonStyle
+    ) {
+
+        botoesPrincipais = new Table();
+
+        TextButton continuar = criarBotao(
+            "CONTINUAR",
+            buttonStyle,
+            onResume
+        );
+
+        TextButton opcoes = criarBotao(
+            "OPÇÕES",
+            buttonStyle,
+            this::mostrarOpcoes
+        );
+
+        TextButton menuPrincipal = criarBotao(
+            "VOLTAR AO MENU",
+            buttonStyle,
+            onMainMenu
+        );
+
+        TextButton sair = criarBotao(
+            "SAIR DO JOGO",
+            buttonStyle,
+            onExit
+        );
+
+        botoesPrincipais.add(continuar)
+            .width(210)
+            .height(34)
+            .padBottom(7);
+
+        botoesPrincipais.row();
+
+        botoesPrincipais.add(opcoes)
+            .width(210)
+            .height(34)
+            .padBottom(7);
+
+        botoesPrincipais.row();
+
+        botoesPrincipais.add(menuPrincipal)
+            .width(210)
+            .height(34)
+            .padBottom(7);
+
+        botoesPrincipais.row();
+
+        botoesPrincipais.add(sair)
+            .width(210)
+            .height(34);
+    }
+
+    private void criarBotoesOpcoes(
+        TextButton.TextButtonStyle buttonStyle
+    ) {
+
+        botoesOpcoes = new Table();
+
+        botaoMusica = criarBotao(
+            "",
+            buttonStyle,
+            () -> {
+                AudioSettings.alternarMusica();
+                atualizarTextosAudio();
+            }
+        );
+
+        botaoSons = criarBotao(
+            "",
+            buttonStyle,
+            () -> {
+                AudioSettings.alternarSons();
+                atualizarTextosAudio();
+            }
+        );
+
+        TextButton voltar = criarBotao(
+            "VOLTAR",
+            buttonStyle,
+            this::mostrarMenuPrincipal
+        );
+
+        botoesOpcoes.add(botaoMusica)
+            .width(210)
+            .height(34)
+            .padBottom(7);
+
+        botoesOpcoes.row();
+
+        botoesOpcoes.add(botaoSons)
+            .width(210)
+            .height(34)
+            .padBottom(7);
+
+        botoesOpcoes.row();
+
+        botoesOpcoes.add(voltar)
+            .width(210)
+            .height(34);
+
+        atualizarTextosAudio();
+    }
+
+    private void atualizarTextosAudio() {
+
+        if (botaoMusica != null) {
+            botaoMusica.setText(
+                "MÚSICA: " +
+                    (AudioSettings.isMusicaLigada() ? "LIGADA" : "DESLIGADA")
+            );
+        }
+
+        if (botaoSons != null) {
+            botaoSons.setText(
+                "SONS: " +
+                    (AudioSettings.isSonsLigados() ? "LIGADOS" : "DESLIGADOS")
+            );
+        }
+    }
+
+    private void mostrarOpcoes() {
+
+        botoesPrincipais.setVisible(false);
+        botoesOpcoes.setVisible(true);
+
+        atualizarTextosAudio();
+    }
+
+    private void mostrarMenuPrincipal() {
+
+        botoesOpcoes.setVisible(false);
+        botoesPrincipais.setVisible(true);
     }
 
     private TextButton criarBotao(
         String texto,
         TextButton.TextButtonStyle estilo,
-        Runnable acao) {
+        Runnable acao
+    ) {
 
         TextButton botao = new TextButton(texto, estilo);
 
-        botao.addListener(new ClickListener() {
+        // Executa o som no clique, antes da ação do botão.
+        botao.addCaptureListener(new ClickListener() {
+
             @Override
-            public void clicked(InputEvent event, float x, float y) {
+            public void clicked(
+                InputEvent event,
+                float x,
+                float y
+            ) {
+                AudioSettings.tocarBotoes();
+            }
+        });
+
+        botao.addListener(new ClickListener() {
+
+            @Override
+            public void clicked(
+                InputEvent event,
+                float x,
+                float y
+            ) {
+
                 if (acao != null) {
                     acao.run();
                 }
@@ -173,10 +333,16 @@ public class PauseMenuOverlay {
     }
 
     public void setVisible(boolean visible) {
+
+        if (visible) {
+            mostrarMenuPrincipal();
+        }
+
         stage.getRoot().setVisible(visible);
     }
 
     public void render(float delta) {
+
         stage.act(Math.min(delta, 0.1f));
         stage.draw();
     }
@@ -190,6 +356,7 @@ public class PauseMenuOverlay {
     }
 
     public void dispose() {
+
         stage.dispose();
 
         backgroundTexture.dispose();

@@ -2,16 +2,20 @@ package com.dgcrawler;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+
+import com.dgcrawler.audio.AudioSettings;
 import com.dgcrawler.view.screens.MainMenuScreen;
 import com.dgcrawler.model.GameSession;
 import com.dgcrawler.backend.database.DatabaseManager;
 import com.dgcrawler.backend.database.GameDataInitializer;
+
 import java.sql.SQLException;
 
 public class DGCrawlerGame extends Game {
 
     private DatabaseManager databaseManager;
     private GameDataInitializer gameDataInitializer;
+
     private final GameSession gameSession = new GameSession();
 
     @Override
@@ -22,9 +26,12 @@ public class DGCrawlerGame extends Game {
         );
 
         try {
+
             databaseManager.initialize();
 
-            System.out.println("Banco de dados inicializado com sucesso!");
+            System.out.println(
+                "Banco de dados inicializado com sucesso!"
+            );
 
             gameDataInitializer =
                 new GameDataInitializer(databaseManager);
@@ -37,7 +44,26 @@ public class DGCrawlerGame extends Game {
 
         } catch (SQLException e) {
 
-            System.err.println("Erro ao inicializar o banco de dados:");
+            System.err.println(
+                "Erro ao inicializar o banco de dados:"
+            );
+
+            e.printStackTrace();
+
+            Gdx.app.exit();
+            return;
+        }
+
+        try {
+
+            AudioSettings.inicializarSons();
+
+        } catch (RuntimeException e) {
+
+            System.err.println(
+                "Erro ao inicializar os efeitos sonoros:"
+            );
+
             e.printStackTrace();
 
             Gdx.app.exit();
@@ -56,13 +82,16 @@ public class DGCrawlerGame extends Game {
     }
 
     public void iniciarNovoJogo() {
+
         if (gameDataInitializer == null) {
+
             throw new IllegalStateException(
                 "GameDataInitializer ainda não foi inicializado."
             );
         }
 
         gameDataInitializer.iniciarNovoJogo();
+
         gameSession.iniciarNovaSessao();
     }
 
@@ -71,9 +100,10 @@ public class DGCrawlerGame extends Game {
 
         super.dispose();
 
+        AudioSettings.disposeSons();
+
         if (databaseManager != null) {
             databaseManager.close();
         }
     }
-
 }

@@ -107,7 +107,7 @@
     <property name="colisao" value="true"/>
    </properties>
   </object>
-  <object id="3" x="64.3117" y="387.384" width="735.423" height="90.793">
+  <object id="3" x="64.3117" y="373.765" width="735.423" height="104.417">
    <properties>
     <property name="colisao" value="true"/>
    </properties>

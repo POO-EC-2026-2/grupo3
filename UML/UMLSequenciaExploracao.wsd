@@ -1,0 +1,70 @@
+@startuml
+title Diagrama de Sequência - Ciclo de Exploração 
+
+participant "View / Screen" as view
+participant "ExplorationController" as controller
+participant "PlayerController" as pController
+participant "player: PlayerModel" as player
+participant "MapRenderer" as mapRenderer
+participant "OrthographicCamera" as camera
+
+== Atualização de Exploração ==
+
+view -> controller : update(delta, viewport)
+activate controller
+
+note right of controller
+  Se estado != EXPLORANDO,
+  interrompe a execução (return)
+end note
+
+controller -> pController : update(delta)
+activate pController
+pController --> controller
+deactivate pController
+
+== Atualização da Câmera ==
+
+controller -> player : getX() / getY()
+activate player
+player --> controller : x, y
+deactivate player
+
+controller -> camera : position.set(x, y, 0)
+activate camera
+camera --> controller
+deactivate camera
+
+controller -> mapRenderer : getLarguraMapa() / getAlturaMapa()
+activate mapRenderer
+mapRenderer --> controller : larguraMapa, alturaMapa
+deactivate mapRenderer
+
+note right of controller
+  Centraliza a câmera se o mapa for menor
+  que o viewport, ou aplica Math.clamp()
+  para limitar a câmera às bordas do mapa
+end note
+
+controller -> camera : update()
+activate camera
+camera --> controller
+deactivate camera
+
+controller --> view
+deactivate controller
+
+== Transições de Estado ==
+
+view -> controller : iniciarCombate() / encerrarCombate() / alternarPausa()
+activate controller
+
+note right of controller
+  Alterna o ExplorationState entre:
+  EXPLORANDO <-> EM_COMBATE
+  EXPLORANDO <-> PAUSADO
+end note
+
+controller --> view
+deactivate controller
+@enduml
