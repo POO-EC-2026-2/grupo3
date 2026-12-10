@@ -4,10 +4,6 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Mantém informações que existem somente durante a sessão atual de jogo.
- * Não utiliza persistência em banco de dados.
- */
 public class GameSession {
 
     private final Set<String> inimigosDerrotados = new HashSet<>();
