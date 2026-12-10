@@ -61,7 +61,7 @@ O **DG Crawler** é um jogo *Role-Playing Game* em duas dimensões ambientado em
 
 * **Ataque do Monstro**
   <br>
-  <img width="686" height="514" alt="UMLAtaqueMonstroNovo" src="https://github.com/user-attachments/assets/a99323b2-a63f-4553-8673-0e544a5faaab" />
+  <img width="686" height="514" alt="UMLAtaqueMonstroNovo" src="https://github.com/user-attachments/assets/aa80960d-afb4-413e-915d-c84eaa1393d9" />
 
 * **Exploração**
   <br>
@@ -74,7 +74,7 @@ O **DG Crawler** é um jogo *Role-Playing Game* em duas dimensões ambientado em
   <img width="1172" height="1018" alt="UMLSequenciaPlayer" src="https://github.com/user-attachments/assets/a7052bb2-834a-42b1-96bd-cda64d73c9bb" />
   <br><br>
   <p><strong>Sequência - Monstro (Antigo)</strong></p>
-  <img width="596" height="549" alt="UMLSequenciaMonstro" src="https://github.com/user-attachments/assets/e564a558-b3eb-48ff-b55e-36e6e590de4f" />
+  <img width="596" height="549" alt="UMLSequenciaMonstro" src="https://github.com/user-attachments/assets/587d672b-426a-4b06-b0ad-570c44c62bfa" />
 </details>
 
 ---
