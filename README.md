@@ -38,17 +38,22 @@ O **DG Crawler** é um jogo *Role-Playing Game* em duas dimensões ambientado em
 ## Modelagem Inicial
 
 * **Diagrama de Classes:**
-Antigo: 
+ANTIGO: 
 <img width="3447" height="1316" alt="UMLClasses" src="https://github.com/user-attachments/assets/6bf1d5e6-d6ab-4b8c-ad9e-b00b2e85f9d7" />
-Atualizado:
-<img width="3573" height="1945" alt="UMLClassesNovo" src="https://github.com/user-attachments/assets/2295a2ed-5204-424f-ba01-e684c1e4fdd8" />
+ATUALIZADO:
+<img width="3462" height="1945" alt="UMLClassesNovo" src="https://github.com/user-attachments/assets/f13ad395-a97b-4282-971f-acdabe9babbd" />
 
 * **Diagrama de Sequência:**
+ANTIGO:
 
 <img width="1172" height="1018" alt="UMLSequenciaPlayer" src="https://github.com/user-attachments/assets/a7052bb2-834a-42b1-96bd-cda64d73c9bb" />
 <img width="596" height="549" alt="UMLSequenciaMonstro" src="https://github.com/user-attachments/assets/e564a558-b3eb-48ff-b55e-36e6e590de4f" />
-<img width="1133" height="780" alt="UMLSequenciaExploracao" src="https://github.com/user-attachments/assets/76af5a05-8ca4-4c52-b27f-5d30980deed5" />
 
+ATUALIZADO:
+
+<img width="1172" height="1018" alt="UMLTurnoDeBatalhaNovo" src="https://github.com/user-attachments/assets/fbbebc38-8095-4918-a63f-3d59b547657c" />
+<img width="686" height="514" alt="UMLAtaqueMonstroNovo" src="https://github.com/user-attachments/assets/a99323b2-a360-4553-8673-0e544a5faaab" />
+<img width="1133" height="780" alt="UMLSequenciaExploracao" src="https://github.com/user-attachments/assets/76af5a05-8ca4-4c52-b27f-5d30980deed5" />
 
 * **Diagrama de Casos de Uso:**
 
