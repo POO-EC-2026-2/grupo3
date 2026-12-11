@@ -69,7 +69,7 @@ public class CreditsScreen extends ScreenAdapter {
         ),
 
         new LinhaCredito(
-            "Jonathan de Oliveira Silva - Líder de Equipe",
+            "Jhonathan de Oliveira Silva - Líder de Equipe",
             TEXTO,
             1f
         ),
