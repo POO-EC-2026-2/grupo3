@@ -133,6 +133,44 @@ gradlew.bat lwjgl3:run
 ./gradlew lwjgl3:run
 ```
 
+### Compatibilidade gráfica (ANGLE)
+
+Em computadores que apresentarem problemas de compatibilidade com OpenGL durante a inicialização do jogo, é possível tentar utilizar o ANGLE como alternativa.
+
+Para isso, são necessárias duas alterações:
+
+1. No arquivo `lwjgl3/src/main/java/com/dgcrawler/lwjgl3/Lwjgl3Launcher.java`, localize a seguinte linha:
+
+```java
+// configuration.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.ANGLE_GLES20, 0, 0);
+```
+
+Remova os caracteres `//` do início da linha:
+
+```java
+configuration.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.ANGLE_GLES20, 0, 0);
+```
+
+2. No arquivo `lwjgl3/build.gradle`, localize a seguinte dependência:
+
+```gradle
+// implementation "com.badlogicgames.gdx:gdx-lwjgl3-angle:$gdxVersion"
+```
+
+Remova os caracteres `//` do início da linha:
+
+```gradle
+implementation "com.badlogicgames.gdx:gdx-lwjgl3-angle:$gdxVersion"
+```
+
+Salve os dois arquivos e execute novamente o projeto pelo terminal:
+
+```powershell
+.\gradlew.bat lwjgl3:run
+```
+
+Essa alternativa utiliza o ANGLE para tentar contornar limitações de compatibilidade com OpenGL de determinados drivers gráficos. A execução depende da compatibilidade do hardware e do ambiente.
+
 Após a execução, será aberta a janela do jogo, permitindo visualizar e testar as funcionalidades do front-end atualmente implementadas.
 
 ---
