@@ -116,7 +116,7 @@ Atualmente, o front-end contempla a estrutura inicial do jogo, incluindo a tela 
 ### Como executar
 
 1. Clone o repositório do **DG Crawler**.
-2. Abra a pasta raiz do projeto na **IntelliJ IDEA**.
+2. Abra a pasta raiz do projeto na **IntelliJ IDEA** ou **VSCode**.
 3. Aguarde a sincronização e a importação das dependências do Gradle.
 4. Na janela **Gradle**, acesse `lwjgl3` → `Tasks` → `application`.
 5. Execute a tarefa `run`.
