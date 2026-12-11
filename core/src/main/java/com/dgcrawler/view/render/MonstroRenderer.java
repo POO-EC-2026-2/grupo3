@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.text.Normalizer;
 import java.util.Map;
 import java.util.Set;
 
@@ -377,6 +378,14 @@ public class MonstroRenderer {
                 Animation<TextureRegion> animacao =
                     configuracao.getAnimacao(tipoAnimacao, direcao);
 
+                // O asset do Dragão não contém spritesheet de morte. Não o
+                // desenhamos novamente com o idle depois que ele é derrotado.
+                if (tipoAnimacao == MonstroAnimacaoTipo.DEATH
+                    && animacao == null
+                    && inimigo.getEstado() == MonstroEstado.DERROTADO) {
+                    continue;
+                }
+
                 if (animacao == null) {
 
                     animacao = configuracao.getAnimacao(
@@ -427,7 +436,13 @@ public class MonstroRenderer {
                 batch.setColor(1f, 1f, 1f, 1f);
 
                 if (inimigo.getEstado() == MonstroEstado.DERROTADO) {
-                    limparEfeitosStatus(inimigo);
+                    desenharIconesStatus(
+                        batch,
+                        inimigo,
+                        inimigo.getX(),
+                        inimigo.getY() + altura / 2f + 3f,
+                        false
+                    );
                 } else {
                     desenharEfeitosSobreInimigo(
                         batch,
@@ -469,13 +484,6 @@ public class MonstroRenderer {
 
             destaqueRenderer.end();
         }
-    }
-
-    private void limparEfeitosStatus(MonstroModel inimigo) {
-        temposStunVisual.remove(inimigo);
-        temposPoisonVisual.remove(inimigo);
-        temposBurnVisual.remove(inimigo);
-        flashesDano.remove(inimigo);
     }
 
     private void desenharEfeitosSobreInimigo(
@@ -525,7 +533,8 @@ public class MonstroRenderer {
             batch,
             inimigo,
             centroX,
-            centroY + altura / 2f + 3f
+            centroY + altura / 2f + 3f,
+            true
         );
     }
 
@@ -533,20 +542,21 @@ public class MonstroRenderer {
         SpriteBatch batch,
         MonstroModel inimigo,
         float centroX,
-        float posY
+        float posY,
+        boolean considerarStatusPersistentes
     ) {
 
-        boolean stun =
-            inimigo.getMonstro().getTurnosStun() > 0
-                || temposStunVisual.containsKey(inimigo);
+        boolean stun = temposStunVisual.containsKey(inimigo)
+            || (considerarStatusPersistentes
+                && inimigo.getMonstro().getTurnosStun() > 0);
 
-        boolean poison =
-            inimigo.getMonstro().getTurnosPoison() > 0
-                || temposPoisonVisual.containsKey(inimigo);
+        boolean poison = temposPoisonVisual.containsKey(inimigo)
+            || (considerarStatusPersistentes
+                && inimigo.getMonstro().getTurnosPoison() > 0);
 
-        boolean burn =
-            inimigo.getMonstro().getTurnosBurn() > 0
-                || temposBurnVisual.containsKey(inimigo);
+        boolean burn = temposBurnVisual.containsKey(inimigo)
+            || (considerarStatusPersistentes
+                && inimigo.getMonstro().getTurnosBurn() > 0);
 
         int quantidade = 0;
 
@@ -643,7 +653,26 @@ public class MonstroRenderer {
             return "";
         }
 
-        return nome.trim().toLowerCase(Locale.ROOT);
+        String normalizado = Normalizer.normalize(
+            nome.trim().toLowerCase(Locale.ROOT),
+            Normalizer.Form.NFD
+        ).replaceAll("\\p{M}", "");
+
+        // "Mimic", "Mimico" e "Mímico" usam a mesma configuração visual.
+        if (normalizado.equals("mimico")) {
+            return "mimic";
+        }
+
+        if (normalizado.equals("fantasma")) {
+            return "banshee";
+        }
+
+        if (normalizado.equals("elemental fogo")
+            || normalizado.equals("elemental de fogo")) {
+            return "espirito de fogo";
+        }
+
+        return normalizado;
     }
 
     public boolean animacaoTerminou(MonstroModel inimigo) {

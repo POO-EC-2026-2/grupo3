@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -16,9 +17,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
+import com.badlogic.gdx.utils.viewport.Viewport;
 import com.dgcrawler.backend.model.Habilidade;
 
 import java.util.List;
@@ -39,16 +41,25 @@ public class CombatInterface {
     private Texture texturaVazio;
     private Texture texturaInventario;
 
+    private Texture texturaEfeitoBurn;
+    private Texture texturaEfeitoPoison;
+    private Texture texturaEfeitoStun;
+
     private BarraSegmentada barraHp;
     private BarraSegmentada barraStm;
 
     private final Label[] nomesInimigos = new Label[3];
     private final BarraSegmentada[] barrasInimigos = new BarraSegmentada[3];
     private final Table[] indicadoresInimigos = new Table[3];
+    private final boolean[] inimigosVivos = new boolean[3];
 
     private final TextButton[] botoesHabilidades = new TextButton[4];
+    private final Habilidade[] habilidadesAtuais = new Habilidade[4];
 
     private final Table painelHabilidades = new Table();
+    private final Table painelDetalhesHabilidade = new Table();
+
+    private Label.LabelStyle estiloDetalhes;
 
     private Image imagemInventario;
     private TextButton botaoFecharInventario;
@@ -84,7 +95,6 @@ public class CombatInterface {
     private final Runnable onAttack;
     private final Runnable onSkill;
     private final Runnable onInventory;
-    private final boolean[] inimigosVivos = new boolean[3];
 
     public CombatInterface(
         Runnable onAttack,
@@ -125,7 +135,6 @@ public class CombatInterface {
             Texture.TextureFilter.Nearest
         );
 
-        // Carrega a imagem personalizada do marcador.
         texturaMarcador = new Texture(
             Gdx.files.internal("inventario/marcador.png")
         );
@@ -134,6 +143,19 @@ public class CombatInterface {
             Texture.TextureFilter.Nearest,
             Texture.TextureFilter.Nearest
         );
+
+        texturaEfeitoBurn = carregarIconeEfeito("combate/burn.png");
+        texturaEfeitoPoison = carregarIconeEfeito("combate/poison.png");
+        texturaEfeitoStun = carregarIconeEfeito("combate/stun.png");
+    }
+
+    private Texture carregarIconeEfeito(String caminho) {
+        Texture textura = new Texture(Gdx.files.internal(caminho));
+        textura.setFilter(
+            Texture.TextureFilter.Nearest,
+            Texture.TextureFilter.Nearest
+        );
+        return textura;
     }
 
     private Texture criarTextura(Color cor) {
@@ -250,7 +272,11 @@ public class CombatInterface {
         TextButton ataque = criarBotao(
             "ATAQUE",
             buttonStyle,
-            onAttack
+            () -> {
+                if (onAttack != null) {
+                    onAttack.run();
+                }
+            }
         );
 
         TextButton habilidade = criarBotao(
@@ -340,7 +366,6 @@ public class CombatInterface {
             indicador.padTop(8);
             indicador.padLeft(10);
             indicador.padRight(10);
-
             indicador.padBottom(14);
 
             indicador.addListener(new ClickListener() {
@@ -416,6 +441,8 @@ public class CombatInterface {
 
         painelHabilidades.row();
 
+        estiloDetalhes = new Label.LabelStyle(font, Color.WHITE);
+
         for (int i = 0; i < botoesHabilidades.length; i++) {
 
             final int indice = i;
@@ -430,12 +457,40 @@ public class CombatInterface {
             botao.addListener(new ClickListener() {
 
                 @Override
+                public void enter(
+                    InputEvent event,
+                    float x,
+                    float y,
+                    int pointer,
+                    Actor fromActor
+                ) {
+                    // pointer == -1 representa a movimentação do mouse.
+                    if (pointer == -1) {
+                        mostrarDetalhesHabilidade(indice);
+                    }
+                }
+
+                @Override
+                public void exit(
+                    InputEvent event,
+                    float x,
+                    float y,
+                    int pointer,
+                    Actor toActor
+                ) {
+                    if (pointer == -1) {
+                        ocultarDetalhesHabilidade();
+                    }
+                }
+
+                @Override
                 public void clicked(InputEvent event, float x, float y) {
 
                     if (botao.isDisabled()) {
                         return;
                     }
 
+                    ocultarDetalhesHabilidade();
                     painelHabilidades.setVisible(false);
 
                     if (onSkillSelected != null) {
@@ -473,8 +528,134 @@ public class CombatInterface {
             .padTop(5);
 
         painelHabilidades.setVisible(false);
-
         stage.addActor(painelHabilidades);
+
+        criarPainelDetalhesHabilidade(fundo);
+    }
+
+    private void criarPainelDetalhesHabilidade(TextureRegionDrawable fundo) {
+
+        painelDetalhesHabilidade.setBackground(fundo);
+        painelDetalhesHabilidade.setSize(180, 190);
+        painelDetalhesHabilidade.setPosition(450, 145);
+        painelDetalhesHabilidade.top().left().pad(9);
+        painelDetalhesHabilidade.setTouchable(Touchable.disabled);
+        painelDetalhesHabilidade.setVisible(false);
+
+        stage.addActor(painelDetalhesHabilidade);
+    }
+
+    private void mostrarDetalhesHabilidade(int indice) {
+
+        if (indice < 0 || indice >= habilidadesAtuais.length) {
+            return;
+        }
+
+        Habilidade habilidade = habilidadesAtuais[indice];
+
+        if (habilidade == null || !painelHabilidades.isVisible()) {
+            ocultarDetalhesHabilidade();
+            return;
+        }
+
+        painelDetalhesHabilidade.clearChildren();
+
+        painelDetalhesHabilidade.add()
+            .width(162)
+            .left()
+            .padBottom(7);
+
+        painelDetalhesHabilidade.row();
+
+        adicionarLinhaDetalhe("Dano: " + habilidade.getDano());
+        adicionarLinhaDetalhe("Custo: " + habilidade.getCusto() + " STM");
+
+        String tipo = habilidade.getTipo();
+
+        if (tipo != null && !tipo.isBlank()) {
+            adicionarLinhaDetalhe("Tipo: " + tipo);
+        }
+
+        boolean possuiEfeito = false;
+
+        if (habilidade.isBurn()) {
+            adicionarEfeitoDetalhe(texturaEfeitoBurn, "Queimadura");
+            possuiEfeito = true;
+        }
+
+        if (habilidade.isPoison()) {
+            adicionarEfeitoDetalhe(texturaEfeitoPoison, "Veneno");
+            possuiEfeito = true;
+        }
+
+        if (habilidade.isStun()) {
+            adicionarEfeitoDetalhe(texturaEfeitoStun, "Atordoamento");
+            possuiEfeito = true;
+        }
+
+        if (habilidade.isLifesteal()) {
+            adicionarLinhaDetalhe("Roubo de vida");
+            possuiEfeito = true;
+        }
+
+        if (habilidade.isStmSteal()) {
+            adicionarLinhaDetalhe("Roubo de STM");
+            possuiEfeito = true;
+        }
+
+        if (!possuiEfeito) {
+            adicionarLinhaDetalhe("Sem efeitos adicionais");
+        }
+
+        painelDetalhesHabilidade.setVisible(true);
+        painelDetalhesHabilidade.toFront();
+    }
+
+    private void adicionarLinhaDetalhe(String texto) {
+
+        Label linha = new Label(texto, estiloDetalhes);
+        linha.setWrap(true);
+        linha.setAlignment(Align.left);
+
+        painelDetalhesHabilidade.add(linha)
+            .width(162)
+            .left()
+            .padBottom(5);
+
+        painelDetalhesHabilidade.row();
+    }
+
+    private void adicionarEfeitoDetalhe(Texture textura, String nome) {
+
+        Table linha = new Table();
+        linha.left();
+        linha.setTouchable(Touchable.disabled);
+
+        Image icone = new Image(criarDrawable(textura));
+        icone.setSize(16, 16);
+
+        Label texto = new Label(nome, estiloDetalhes);
+        texto.setWrap(true);
+
+        linha.add(icone)
+            .size(16, 16)
+            .padRight(6)
+            .left();
+
+        linha.add(texto)
+            .width(138)
+            .left();
+
+        painelDetalhesHabilidade.add(linha)
+            .width(162)
+            .left()
+            .padBottom(5);
+
+        painelDetalhesHabilidade.row();
+    }
+
+    private void ocultarDetalhesHabilidade() {
+        painelDetalhesHabilidade.setVisible(false);
     }
 
     private void abrirPainelHabilidades() {
@@ -485,10 +666,12 @@ public class CombatInterface {
             onSkill.run();
         }
 
+        ocultarDetalhesHabilidade();
         painelHabilidades.setVisible(true);
     }
 
     public void fecharPainelHabilidades() {
+        ocultarDetalhesHabilidade();
         painelHabilidades.setVisible(false);
     }
 
@@ -555,7 +738,6 @@ public class CombatInterface {
             }
         );
 
-        // Marcador visual usando a imagem personalizada.
         marcadorArma = new Image(
             criarDrawable(texturaMarcador)
         );
@@ -790,7 +972,7 @@ public class CombatInterface {
         int hpMax
     ) {
 
-        if (indice < 0 || indice >= 3) {
+        if (indice < 0 || indice >= indicadoresInimigos.length) {
             return;
         }
 
@@ -861,7 +1043,7 @@ public class CombatInterface {
 
         selecaoAlvoAtiva = ativa;
 
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < indicadoresInimigos.length; i++) {
 
             if (indicadoresInimigos[i] == null) {
                 continue;
@@ -886,7 +1068,7 @@ public class CombatInterface {
 
         alvoSelecionado = indice;
 
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < indicadoresInimigos.length; i++) {
             atualizarCorIndicador(i);
         }
     }
@@ -902,6 +1084,7 @@ public class CombatInterface {
 
             if (i >= habilidades.size()) {
 
+                habilidadesAtuais[i] = null;
                 botao.setVisible(false);
                 botao.setDisabled(true);
 
@@ -909,6 +1092,7 @@ public class CombatInterface {
             }
 
             Habilidade habilidade = habilidades.get(i);
+            habilidadesAtuais[i] = habilidade;
 
             botao.setVisible(true);
 
@@ -922,10 +1106,19 @@ public class CombatInterface {
                 stmAtual < habilidade.getCusto()
             );
         }
+
+        if (painelDetalhesHabilidade.isVisible()) {
+            ocultarDetalhesHabilidade();
+        }
     }
 
     public void setVisible(boolean visible) {
+
         stage.getRoot().setVisible(visible);
+
+        if (!visible) {
+            ocultarDetalhesHabilidade();
+        }
     }
 
     public void render(float delta) {
@@ -959,6 +1152,18 @@ public class CombatInterface {
 
         if (texturaMarcador != null) {
             texturaMarcador.dispose();
+        }
+
+        if (texturaEfeitoBurn != null) {
+            texturaEfeitoBurn.dispose();
+        }
+
+        if (texturaEfeitoPoison != null) {
+            texturaEfeitoPoison.dispose();
+        }
+
+        if (texturaEfeitoStun != null) {
+            texturaEfeitoStun.dispose();
         }
     }
 

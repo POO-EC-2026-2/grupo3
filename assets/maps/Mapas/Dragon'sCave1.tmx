@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="8">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="60" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="8" nextobjectid="17">
  <tileset firstgid="1" source="../TileSets/andar3tileset.tsx"/>
  <tileset firstgid="641" source="../TileSets/decorative.tsx"/>
  <layer id="1" name="Camada de Blocos 1" width="60" height="40">
@@ -171,6 +171,62 @@
    <properties>
     <property name="transicao" value="TheDepths4"/>
    </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="SpawnInimigos">
+  <object id="8" x="832.719" y="548.709">
+   <properties>
+    <property name="spawnId" value="espirito_de_fogo_02"/>
+    <property name="tipo" value="espirito_de_fogo"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="9" x="128.73" y="181.83">
+   <properties>
+    <property name="spawnId" value="espirito_de_fogo_01"/>
+    <property name="tipo" value="espirito_de_fogo"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="10" x="130.339" y="546.296">
+   <properties>
+    <property name="spawnId" value="caveira_de_fogo_01"/>
+    <property name="tipo" value="caveira_de_fogo"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="11" x="825.478" y="183.439">
+   <properties>
+    <property name="spawnId" value="caveira_de_fogo_02"/>
+    <property name="tipo" value="caveira_de_fogo"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="6" name="Pathing">
+  <object id="13" x="127.12" y="172.98">
+   <properties>
+    <property name="spawnId" value="espirito_de_fogo_01"/>
+   </properties>
+   <polyline points="0,0 0,340.329 658.934,331.478 654.911,0 51.4918,1.60912"/>
+  </object>
+  <object id="14" x="829.501" y="543.882">
+   <properties>
+    <property name="spawnId" value="espirito_de_fogo_02"/>
+   </properties>
+   <polyline points="0,0 -662.152,4.82736 -658.934,-399.866 21.7231,-403.084 32.1824,-19.3094"/>
+  </object>
+  <object id="15" x="826.282" y="185.049">
+   <properties>
+    <property name="spawnId" value="caveira_de_fogo_02"/>
+   </properties>
+   <polyline points="0,0 -69.9966,170.567 55.5146,325.042"/>
+  </object>
+  <object id="16" x="123.902" y="540.664">
+   <properties>
+    <property name="spawnId" value="caveira_de_fogo_01"/>
+   </properties>
+   <polyline points="0,0 -46.6644,-196.312 74.0194,-334.697"/>
   </object>
  </objectgroup>
 </map>

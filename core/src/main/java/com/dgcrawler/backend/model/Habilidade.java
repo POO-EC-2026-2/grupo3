@@ -40,14 +40,14 @@ public class Habilidade {
     }
 
     public Habilidade(int dano, boolean stun, boolean burn,
-                      boolean posion, boolean lifesteal,
+                      boolean poison, boolean lifesteal,
                       boolean stmSteal, String tipo,
                       String nomeSkill, int custo) {
 
         this.dano = dano;
         this.stun = stun;
         this.burn = burn;
-        this.posion = posion;
+        this.posion = poison;
         this.lifesteal = lifesteal;
         this.stmSteal = stmSteal;
         this.tipo = tipo;
@@ -79,12 +79,26 @@ public class Habilidade {
         this.burn = burn;
     }
 
-    public boolean isPosion() {
+    public boolean isPoison() {
         return posion;
     }
 
+    public void setPoison(boolean poison) {
+        this.posion = poison;
+    }
+
+    /**
+     * Compatibilidade com o nome antigo do atributo; o campo persistido
+     * continua se chamando "posion" para não quebrar bancos existentes.
+     */
+    @Deprecated
+    public boolean isPosion() {
+        return isPoison();
+    }
+
+    @Deprecated
     public void setPosion(boolean posion) {
-        this.posion = posion;
+        setPoison(posion);
     }
 
     public boolean isLifesteal() {

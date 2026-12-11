@@ -25,7 +25,6 @@ public class Database {
             File arquivo = new File(databaseName);
             File pasta = arquivo.getAbsoluteFile().getParentFile();
 
-            // Garante que a pasta do banco exista.
             if (pasta != null && !pasta.exists()) {
                 if (!pasta.mkdirs()) {
                     throw new SQLException(

@@ -35,25 +35,59 @@ O **DG Crawler** é um jogo *Role-Playing Game* em duas dimensões ambientado em
 
 ---
 
-## Modelagem Inicial
+## Modelagem UML
 
-* **Diagrama de Classes:**
-Antigo: 
-<img width="3447" height="1316" alt="UMLClasses" src="https://github.com/user-attachments/assets/6bf1d5e6-d6ab-4b8c-ad9e-b00b2e85f9d7" />
-Atualizado:
-<img width="3573" height="1945" alt="UMLClassesNovo" src="https://github.com/user-attachments/assets/2295a2ed-5204-424f-ba01-e684c1e4fdd8" />
+### 1. Diagrama de Classes
 
-* **Diagrama de Sequência:**
+**Versão Atualizada**
 
-<img width="1172" height="1018" alt="UMLSequenciaPlayer" src="https://github.com/user-attachments/assets/a7052bb2-834a-42b1-96bd-cda64d73c9bb" />
-<img width="596" height="549" alt="UMLSequenciaMonstro" src="https://github.com/user-attachments/assets/e564a558-b3eb-48ff-b55e-36e6e590de4f" />
-<img width="1133" height="780" alt="UMLSequenciaExploracao" src="https://github.com/user-attachments/assets/76af5a05-8ca4-4c52-b27f-5d30980deed5" />
+<img width="3462" height="1945" alt="UMLClassesNovo" src="https://github.com/user-attachments/assets/f13ad395-a97b-4282-971f-acdabe9babbd" />
 
+<details>
+  <summary>Ver versão anterior (Modelagem Inicial)</summary>
+  <br>
+  <img width="3447" height="1316" alt="UMLClasses" src="https://github.com/user-attachments/assets/6bf1d5e6-d6ab-4b8c-ad9e-b00b2e85f9d7" />
+</details>
 
-* **Diagrama de Casos de Uso:**
+---
 
-<img width="882" height="532" alt="UMLCasosdeUsoPlayer" src="https://github.com/user-attachments/assets/0ab2ed23-b893-49c2-b3aa-57c511f7635f" />
-<img width="972" height="396" alt="UMLCasosdeUsoMonstro" src="https://github.com/user-attachments/assets/809e01fd-8341-4e52-ab2e-1bcffcd668e1" />
+### 2. Diagramas de Sequência
+
+**Versão Atualizada**
+
+* **Turno de Batalha**
+  <br>
+  <img width="1172" height="1018" alt="UMLTurnoDeBatalhaNovo" src="https://github.com/user-attachments/assets/fbbebc38-8095-4918-a63f-3d59b547657c" />
+
+* **Ataque do Monstro**
+  <br>
+  <img width="686" height="514" alt="UMLAtaqueMonstroNovo" src="https://github.com/user-attachments/assets/aa80960d-afb4-413e-915d-c84eaa1393d9" />
+
+* **Exploração**
+  <br>
+  <img width="1133" height="780" alt="UMLSequenciaExploracao" src="https://github.com/user-attachments/assets/76af5a05-8ca4-4c52-b27f-5d30980deed5" />
+
+<details>
+  <summary>Ver versões anteriores (Modelagem Inicial)</summary>
+  <br>
+  <p><strong>Sequência - Player (Antigo)</strong></p>
+  <img width="1172" height="1018" alt="UMLSequenciaPlayer" src="https://github.com/user-attachments/assets/a7052bb2-834a-42b1-96bd-cda64d73c9bb" />
+  <br><br>
+  <p><strong>Sequência - Monstro (Antigo)</strong></p>
+  <img width="596" height="549" alt="UMLSequenciaMonstro" src="https://github.com/user-attachments/assets/587d672b-426a-4b06-b0ad-570c44c62bfa" />
+</details>
+
+---
+
+### 3. Diagramas de Casos de Uso
+
+* **Jogador (Player)**
+  <br>
+  <img width="882" height="532" alt="UMLCasosdeUsoPlayer" src="https://github.com/user-attachments/assets/0ab2ed23-b893-49c2-b3aa-57c511f7635f" />
+
+* **Monstro**
+  <br>
+  <img width="972" height="396" alt="UMLCasosdeUsoMonstro" src="https://github.com/user-attachments/assets/809e01fd-8341-4e52-ab2e-1bcffcd668e1" />
 
 ---
 
@@ -82,7 +116,7 @@ Atualmente, o front-end contempla a estrutura inicial do jogo, incluindo a tela 
 ### Como executar
 
 1. Clone o repositório do **DG Crawler**.
-2. Abra a pasta raiz do projeto na **IntelliJ IDEA**.
+2. Abra a pasta raiz do projeto na **IntelliJ IDEA** ou **VSCode**.
 3. Aguarde a sincronização e a importação das dependências do Gradle.
 4. Na janela **Gradle**, acesse `lwjgl3` → `Tasks` → `application`.
 5. Execute a tarefa `run`.
@@ -99,7 +133,71 @@ gradlew.bat lwjgl3:run
 ./gradlew lwjgl3:run
 ```
 
+### Compatibilidade gráfica (ANGLE)
+
+Em computadores que apresentarem problemas de compatibilidade com OpenGL durante a inicialização do jogo, é possível tentar utilizar o ANGLE como alternativa.
+
+Para isso, são necessárias duas alterações:
+
+1. No arquivo `lwjgl3/src/main/java/com/dgcrawler/lwjgl3/Lwjgl3Launcher.java`, localize a seguinte linha:
+
+```java
+// configuration.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.ANGLE_GLES20, 0, 0);
+```
+
+Remova os caracteres `//` do início da linha:
+
+```java
+configuration.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.ANGLE_GLES20, 0, 0);
+```
+
+2. No arquivo `lwjgl3/build.gradle`, localize a seguinte dependência:
+
+```gradle
+// implementation "com.badlogicgames.gdx:gdx-lwjgl3-angle:$gdxVersion"
+```
+
+Remova os caracteres `//` do início da linha:
+
+```gradle
+implementation "com.badlogicgames.gdx:gdx-lwjgl3-angle:$gdxVersion"
+```
+
+Salve os dois arquivos e execute novamente o projeto pelo terminal:
+
+```powershell
+.\gradlew.bat lwjgl3:run
+```
+
+Essa alternativa utiliza o ANGLE para tentar contornar limitações de compatibilidade com OpenGL de determinados drivers gráficos. A execução depende da compatibilidade do hardware e do ambiente.
+
 Após a execução, será aberta a janela do jogo, permitindo visualizar e testar as funcionalidades do front-end atualmente implementadas.
+
+---
+
+## Evidências Visuais
+
+Capturas de tela do **DG Crawler** em execução no desktop (LibGDX), demonstrando exploração de masmorras, combate por turnos e controle de estado do jogo.
+
+### Tela Inicial
+<p align="center">
+  <img width="850" alt="Tela Inicial" src="https://github.com/user-attachments/assets/f16ca96c-b97c-4b4e-ac15-238fdadce34c" />
+</p>
+
+### Exploração de Masmorras
+| Mapa 1 — Exploração | Mapa 2 — Progressão |
+| :---: | :---: |
+| <img alt="Mapa 1" src="https://github.com/user-attachments/assets/95216593-6063-434e-b682-16a323bd8a06" /> | <img alt="Mapa 2" src="https://github.com/user-attachments/assets/bc0c439d-2267-4278-ad00-670d9352b02b" /> |
+
+### Combate Estratégico por Turnos
+| Combate 1 — Encontro | Combate 2 — Ações e Habilidades |
+| :---: | :---: |
+| <img alt="Combate 1" src="https://github.com/user-attachments/assets/8dff5247-ff81-4ecd-810b-824b7b32a908" /> | <img alt="Combate 2" src="https://github.com/user-attachments/assets/bf29ef22-dc28-4ea3-a4e1-746ff3d310c0" /> |
+
+### Interface e Fluxo de Jogo
+| Menu de Pausa | Tela de Derrota (Game Over) |
+| :---: | :---: |
+| <img alt="Menu de Pausa" src="https://github.com/user-attachments/assets/b34b91d1-a34e-4093-bfba-e8bb93b31da8" /> | <img alt="Tela de Morte" src="https://github.com/user-attachments/assets/cb765153-8af4-448f-8001-5574f220e81d" /> |
 
 ---
 

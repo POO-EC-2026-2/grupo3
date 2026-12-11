@@ -6,6 +6,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
 import com.dgcrawler.view.render.MapRenderer;
 import com.dgcrawler.model.PlayerModel;
+import com.dgcrawler.model.PlayerDirecao;
 
 
 public class PlayerController {
@@ -52,6 +53,17 @@ public class PlayerController {
             direcaoY = -1;
         }
 
+        // Registra a última direção solicitada, mesmo quando há uma parede à frente.
+        if (direcaoX < 0) {
+            player.setDirecao(PlayerDirecao.LEFT);
+        } else if (direcaoX > 0) {
+            player.setDirecao(PlayerDirecao.RIGHT);
+        } else if (direcaoY > 0) {
+            player.setDirecao(PlayerDirecao.UP);
+        } else if (direcaoY < 0) {
+            player.setDirecao(PlayerDirecao.DOWN);
+        }
+
         float xAnterior = player.getX();
         float yAnterior = player.getY();
 
@@ -71,12 +83,6 @@ public class PlayerController {
 
         if (podeMover(player.getX(), novoY)) {
             player.setPosition(player.getX(), novoY);
-        }
-
-        if (player.getX() > xAnterior) {
-            player.setOlhandoParaDireita(true);
-        } else if (player.getX() < xAnterior) {
-            player.setOlhandoParaDireita(false);
         }
 
         estaAndando =

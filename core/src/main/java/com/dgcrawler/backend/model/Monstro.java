@@ -125,7 +125,7 @@ public class Monstro extends Entidade {
             player.setTurnosBurn(2);
         }
 
-        if (habilidade.isPosion()) {
+        if (habilidade.isPoison()) {
             player.setTurnosPoison(3);
         }
 

@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
 import com.dgcrawler.DGCrawlerGame;
+import com.dgcrawler.audio.AudioSettings;
 import com.dgcrawler.view.ui.MainMenuTheme;
 
 public class DeathScreen extends ScreenAdapter {
@@ -48,6 +49,8 @@ public class DeathScreen extends ScreenAdapter {
 
     @Override
     public void show() {
+
+        AudioSettings.tocarDeath();
 
         batch = new SpriteBatch();
 
@@ -143,7 +146,6 @@ public class DeathScreen extends ScreenAdapter {
 
     @Override
     public void resize(int width, int height) {
-
         viewport.update(width, height, true);
     }
 
