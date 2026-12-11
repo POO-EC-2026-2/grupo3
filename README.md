@@ -35,25 +35,59 @@ O **DG Crawler** é um jogo *Role-Playing Game* em duas dimensões ambientado em
 
 ---
 
-## Modelagem Inicial
+## Modelagem UML
 
-* **Diagrama de Classes:**
-Antigo: 
-<img width="3447" height="1316" alt="UMLClasses" src="https://github.com/user-attachments/assets/6bf1d5e6-d6ab-4b8c-ad9e-b00b2e85f9d7" />
-Atualizado:
-<img width="3573" height="1945" alt="UMLClassesNovo" src="https://github.com/user-attachments/assets/2295a2ed-5204-424f-ba01-e684c1e4fdd8" />
+### 1. Diagrama de Classes
 
-* **Diagrama de Sequência:**
+**Versão Atualizada**
 
-<img width="1172" height="1018" alt="UMLSequenciaPlayer" src="https://github.com/user-attachments/assets/a7052bb2-834a-42b1-96bd-cda64d73c9bb" />
-<img width="596" height="549" alt="UMLSequenciaMonstro" src="https://github.com/user-attachments/assets/e564a558-b3eb-48ff-b55e-36e6e590de4f" />
-<img width="1133" height="780" alt="UMLSequenciaExploracao" src="https://github.com/user-attachments/assets/76af5a05-8ca4-4c52-b27f-5d30980deed5" />
+<img width="3462" height="1945" alt="UMLClassesNovo" src="https://github.com/user-attachments/assets/f13ad395-a97b-4282-971f-acdabe9babbd" />
 
+<details>
+  <summary>Ver versão anterior (Modelagem Inicial)</summary>
+  <br>
+  <img width="3447" height="1316" alt="UMLClasses" src="https://github.com/user-attachments/assets/6bf1d5e6-d6ab-4b8c-ad9e-b00b2e85f9d7" />
+</details>
 
-* **Diagrama de Casos de Uso:**
+---
 
-<img width="882" height="532" alt="UMLCasosdeUsoPlayer" src="https://github.com/user-attachments/assets/0ab2ed23-b893-49c2-b3aa-57c511f7635f" />
-<img width="972" height="396" alt="UMLCasosdeUsoMonstro" src="https://github.com/user-attachments/assets/809e01fd-8341-4e52-ab2e-1bcffcd668e1" />
+### 2. Diagramas de Sequência
+
+**Versão Atualizada**
+
+* **Turno de Batalha**
+  <br>
+  <img width="1172" height="1018" alt="UMLTurnoDeBatalhaNovo" src="https://github.com/user-attachments/assets/fbbebc38-8095-4918-a63f-3d59b547657c" />
+
+* **Ataque do Monstro**
+  <br>
+  <img width="686" height="514" alt="UMLAtaqueMonstroNovo" src="https://github.com/user-attachments/assets/aa80960d-afb4-413e-915d-c84eaa1393d9" />
+
+* **Exploração**
+  <br>
+  <img width="1133" height="780" alt="UMLSequenciaExploracao" src="https://github.com/user-attachments/assets/76af5a05-8ca4-4c52-b27f-5d30980deed5" />
+
+<details>
+  <summary>Ver versões anteriores (Modelagem Inicial)</summary>
+  <br>
+  <p><strong>Sequência - Player (Antigo)</strong></p>
+  <img width="1172" height="1018" alt="UMLSequenciaPlayer" src="https://github.com/user-attachments/assets/a7052bb2-834a-42b1-96bd-cda64d73c9bb" />
+  <br><br>
+  <p><strong>Sequência - Monstro (Antigo)</strong></p>
+  <img width="596" height="549" alt="UMLSequenciaMonstro" src="https://github.com/user-attachments/assets/587d672b-426a-4b06-b0ad-570c44c62bfa" />
+</details>
+
+---
+
+### 3. Diagramas de Casos de Uso
+
+* **Jogador (Player)**
+  <br>
+  <img width="882" height="532" alt="UMLCasosdeUsoPlayer" src="https://github.com/user-attachments/assets/0ab2ed23-b893-49c2-b3aa-57c511f7635f" />
+
+* **Monstro**
+  <br>
+  <img width="972" height="396" alt="UMLCasosdeUsoMonstro" src="https://github.com/user-attachments/assets/809e01fd-8341-4e52-ab2e-1bcffcd668e1" />
 
 ---
 
