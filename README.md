@@ -175,6 +175,32 @@ Após a execução, será aberta a janela do jogo, permitindo visualizar e testa
 
 ---
 
+## Evidências Visuais
+
+Capturas de tela do **DG Crawler** em execução no desktop (LibGDX), demonstrando exploração de masmorras, combate por turnos e controle de estado do jogo.
+
+### Tela Inicial
+<p align="center">
+  <img width="850" alt="Tela Inicial" src="https://github.com/user-attachments/assets/f16ca96c-b97c-4b4e-ac15-238fdadce34c" />
+</p>
+
+### Exploração de Masmorras
+| Mapa 1 — Exploração | Mapa 2 — Progressão |
+| :---: | :---: |
+| <img alt="Mapa 1" src="https://github.com/user-attachments/assets/95216593-6063-434e-b682-16a323bd8a06" /> | <img alt="Mapa 2" src="https://github.com/user-attachments/assets/bc0c439d-2267-4278-ad00-670d9352b02b" /> |
+
+### Combate Estratégico por Turnos
+| Combate 1 — Encontro | Combate 2 — Ações e Habilidades |
+| :---: | :---: |
+| <img alt="Combate 1" src="https://github.com/user-attachments/assets/8dff5247-ff81-4ecd-810b-824b7b32a908" /> | <img alt="Combate 2" src="https://github.com/user-attachments/assets/bf29ef22-dc28-4ea3-a4e1-746ff3d310c0" /> |
+
+### Interface e Fluxo de Jogo
+| Menu de Pausa | Tela de Derrota (Game Over) |
+| :---: | :---: |
+| <img alt="Menu de Pausa" src="https://github.com/user-attachments/assets/b34b91d1-a34e-4093-bfba-e8bb93b31da8" /> | <img alt="Tela de Morte" src="https://github.com/user-attachments/assets/cb765153-8af4-448f-8001-5574f220e81d" /> |
+
+---
+
 ## Referências e Inspirações
 
 * **Franquia Persona (Atlus):** Referência principal para o sistema de combate tático por turnos e navegação dos menus de habilidades/magias da party.
